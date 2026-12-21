@@ -9,7 +9,7 @@ Ahornallee 36, Landsberg am Lech, Německo. Je to ručně kódovaná náhrada je
 původního Wix webu (www.balance-quelle.com). Statické HTML/CSS/JS, žádný
 framework, žádný build — co je v repu, to se servíruje.
 
-- Náhled: https://romantycka.github.io/Balance-quelle/ (GitHub Pages, auto-deploy z main)
+- Náhled: https://makeworks-urbio.github.io/Balance-quelle/ (GitHub Pages, auto-deploy z main)
 - Ostrá doména: https://balance-quelle.com (od 1. 12. 2026; soubor CNAME v repu,
   github.io adresa na ni přesměrovává). Registrátor Webglobe, DNS v Cloudflare
   (NS ace/zita.ns.cloudflare.com od 11. 12. 2026, SSL režim Full, web proxied).
@@ -80,11 +80,11 @@ Konflikt = na jednom stroji se zapomnělo pushnout; vyřeš merge, nic neztráce
 Poprvé na novém počítači:
 
 ```
-cd ~/claude/code && git clone https://github.com/romantycka/Balance-quelle.git
+cd ~/claude/code && git clone https://github.com/MakeWorks-Urbio/Balance-quelle.git
 ```
 
 Když `git push` selže na autentizaci, proveď uživatele přes `gh auth login`
-(účet **romantycka**, protokol HTTPS). Neřeš to za něj tokenem v kódu.
+(účet **MakeWorks-Urbio**, protokol HTTPS). Neřeš to za něj tokenem v kódu.
 
 ## Co ještě čeká
 
