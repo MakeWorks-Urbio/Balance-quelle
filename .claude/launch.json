@@ -6,6 +6,12 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8123"],
       "port": 8123
+    },
+    {
+      "name": "administrace",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["_admin/test/nahled.js"],
+      "port": 8124
     }
   ]
 }

@@ -1,0 +1,115 @@
+@font-face {
+  font-family: "Jost";
+  font-weight: 300 500;
+  src: url("jost-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4;
+}
+@font-face {
+  font-family: "Jost";
+  font-weight: 300 500;
+  src: url("jost-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-2193, U+2212;
+}
+
+:root {
+  --mauve: #8b6f76;
+  --mauve-dark: #6e565d;
+  --mauve-deep: #4d3b41;
+  --ink: #372e32;
+  --cream: #f7f2ee;
+  --sand: #d9c7ba;
+  --cervena: #a03a3a;
+  --zelena: #3d6b4a;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding-bottom: 7rem;
+  font: 400 1.125rem/1.5 "Jost", "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+}
+
+header, main { width: min(640px, 100% - 2rem); margin-inline: auto; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0; }
+header img { height: 72px; width: auto; }
+nav { display: flex; gap: 1.2rem; }
+a { color: var(--mauve-dark); }
+
+h1 { margin: .5rem 0 .3rem; font-size: 1.9rem; font-weight: 500; line-height: 1.2; color: var(--mauve-deep); }
+h2 { margin: 2rem 0 .6rem; font-size: 1.4rem; font-weight: 500; color: var(--mauve-deep); }
+.uvod { margin: 0 0 1.5rem; color: var(--mauve-dark); }
+.nacitani { padding: 3rem 0; text-align: center; }
+
+button {
+  min-height: 48px;
+  padding: .5rem 1.1rem;
+  font: inherit;
+  color: var(--mauve-deep);
+  background: #fff;
+  border: 1px solid var(--sand);
+  border-radius: 12px;
+  cursor: pointer;
+}
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 3px solid var(--mauve); outline-offset: 2px; }
+.hlavni { padding-inline: 1.8rem; font-weight: 500; color: #fff; background: var(--mauve-dark); border-color: var(--mauve-dark); }
+.pridat { width: 100%; border-style: dashed; border-color: var(--mauve); }
+.smazat { color: var(--cervena); }
+.zpet { margin-bottom: .8rem; }
+
+/* Rozcestník */
+.dlazdice { display: block; width: 100%; margin-bottom: 1rem; padding: 1.3rem 1.5rem; text-align: left; border-radius: 18px; }
+.dlazdice:hover { border-color: var(--mauve); }
+.dlazdice strong { display: block; font-size: 1.4rem; font-weight: 500; }
+.dlazdice span { color: var(--mauve-dark); }
+
+/* Formuláře */
+.karta { margin-bottom: 1rem; padding: 1.2rem; background: #fff; border: 1px solid var(--sand); border-radius: 18px; }
+label { display: block; margin-bottom: 1rem; font-weight: 500; }
+label small { display: block; font-size: 1rem; font-weight: 400; color: var(--mauve-dark); }
+input, textarea, select {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: .3rem;
+  padding: .55rem .8rem;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--mauve);
+  border-radius: 10px;
+}
+textarea { min-height: 8rem; resize: vertical; }
+.dvojice { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.ovladani { display: flex; gap: .6rem; }
+.ovladani .smazat { margin-left: auto; }
+
+.foto { margin-bottom: 1rem; }
+.foto p { margin: 0 0 .3rem; font-weight: 500; }
+.foto img { display: block; max-width: 100%; max-height: 260px; margin-bottom: .7rem; border-radius: 10px; }
+.foto div { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+.prepinac { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 0 0 1rem; padding: 0; border: 0; }
+.prepinac button[aria-pressed="true"] { color: #fff; background: var(--mauve-dark); border-color: var(--mauve-dark); }
+
+/* Spodní lišta s uložením */
+.lista {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  padding: .9rem 1rem calc(.9rem + env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 1px solid var(--sand);
+}
+.lista p { margin: 0; max-width: 26rem; }
+.lista button { flex: none; }
+.ok { color: var(--zelena); }
+.chyba { color: var(--cervena); }

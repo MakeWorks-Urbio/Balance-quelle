@@ -1,4 +1,4 @@
-// Obsah spravovaný přes administraci (/admin/): ceny, aktuality, popup.
+// Obsah spravovaný přes administraci (_admin/): ceny, aktuality, popup.
 // Statický obsah v HTML zůstává jako fallback — přepíše se jen při úspěšném
 // načtení JSON, takže bez content/ souborů web vypadá beze změny.
 
@@ -16,7 +16,7 @@ const loadJSON = async (path) => {
   }
 };
 
-// --- Ceník (pilates.html / reiki.html / massage.html) ---
+// --- Ceník (reiki.html / massage.html) ---
 const priceList = document.querySelector("[data-preise]");
 if (priceList) {
   loadJSON("content/preise.json").then((data) => {
@@ -38,7 +38,7 @@ const postsWrap = document.querySelector("[data-aktuelles]");
 if (postsWrap) {
   loadJSON("content/aktuelles.json").then((data) => {
     const posts = data?.beitraege;
-    if (!Array.isArray(posts) || !posts.length) return;
+    if (!Array.isArray(posts)) return;
     postsWrap.innerHTML = posts
       .map(
         (p) => `<article class="post-card">

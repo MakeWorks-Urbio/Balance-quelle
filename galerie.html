@@ -5,18 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gallery | Balance Quelle</title>
   <meta name="description" content="Einblicke in die Räume von Balance Quelle in Landsberg am Lech.">
-  <link rel="icon" type="image/png" href="assets/img/web/logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=8">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/web/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/web/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/style.css?v=19">
 </head>
 <body>
 
 <header class="site-header">
   <div class="nav-inner">
     <a class="brand" href="index.html" aria-label="Balance Quelle – Startseite">
-      <img src="assets/img/web/logo.png" alt="Balance Quelle – Pilates, Yoga, Reiki, Massage">
+      <img src="assets/img/web/logo_aranka_neu.png" alt="Balance Quelle – Pilates, Yoga, Reiki, Massage">
     </a>
     <button class="nav-toggle" aria-label="Menü öffnen">
       <span></span><span></span><span></span>
@@ -39,19 +37,31 @@
 
 <main>
 
-  <section class="page-hero">
-    <video class="bg" autoplay muted loop playsinline data-rate="0.7"
-           poster="assets/img/web/galerie-marmor.jpg" aria-hidden="true">
-      <source src="assets/video/galerie.mp4" type="video/mp4">
+  <section class="page-hero gallery-hero">
+    <video class="bg" autoplay muted loop playsinline data-rate="0.5"
+           poster="assets/img/web/hero-poster.jpg" aria-hidden="true">
+      <source src="assets/video/hero-spirale.mp4" type="video/mp4">
     </video>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <!-- Výplň hero: znak z loga uprostřed, po stranách plovoucí kulaté fotky -->
+    <div class="gallery-deco" aria-hidden="true">
+      <img class="hero-mark" src="assets/img/web/logo-znak-svetly.png" alt="">
+      <figure class="bubble b1" data-parallax="0.08"><img src="assets/img/web/galerie-studio.jpg" alt=""></figure>
+      <figure class="bubble b2" data-parallax="0.16"><img src="assets/img/web/reiki-steine.jpg" alt=""></figure>
+      <figure class="bubble b3" data-parallax="0.12"><img src="assets/img/web/galerie-oele.jpg" alt=""></figure>
+      <figure class="bubble b4" data-parallax="0.2"><img src="assets/img/web/galerie-abend.jpg" alt=""></figure>
+    </div>
     <div class="container">
-      <h1>Gallery</h1>
+      <a class="hero-jump" href="#fotos">
+        <h1>Gallery</h1>
+        <span class="jump-arrow" aria-hidden="true"></span>
+      </a>
     </div>
   </section>
 
   <div class="sheet">
 
-  <section class="section">
+  <section class="section" id="fotos">
     <div class="container">
       <div class="section-head reveal">
         <ul class="chakra-dots" aria-hidden="true">
@@ -78,7 +88,7 @@
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
-      <img src="assets/img/web/logo-mauve.png" alt="Balance Quelle">
+      <img src="assets/img/web/logo-svetle.png" alt="Balance Quelle">
       <nav class="footer-nav" aria-label="Fußnavigation">
         <a href="index.html">Home</a>
         <a href="pilates.html">Pilates</a>
@@ -103,6 +113,6 @@
   </div>
 </footer>
 
-<script src="assets/js/main.js?v=4"></script>
+<script src="assets/js/main.js?v=6"></script>
 </body>
 </html>

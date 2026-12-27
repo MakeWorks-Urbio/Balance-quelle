@@ -1,0 +1,16 @@
+{
+  "name": "balance-quelle-admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/admin.test.js",
+    "nahled": "node test/nahled.js",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

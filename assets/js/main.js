@@ -50,6 +50,37 @@ if (parallaxEls.length && !reducedMotion) {
   );
 }
 
+// 3D náklon obrázku: při scrollu se pomalu „převaluje", myš ho naklání k sobě
+const tilt = document.querySelector("[data-tilt]");
+if (tilt && !reducedMotion) {
+  let hover = false;
+  const fromScroll = () => {
+    if (hover) return;
+    const r = tilt.getBoundingClientRect();
+    // -1 (prvek dole ve viewportu) … 1 (nahoře)
+    const p = Math.max(-1, Math.min(1, 1 - (r.top + r.height / 2) / (window.innerHeight / 2)));
+    tilt.style.setProperty("--rx", `${p * -10}deg`);
+    tilt.style.setProperty("--ry", `${p * 14}deg`);
+  };
+  window.addEventListener("scroll", () => requestAnimationFrame(fromScroll), { passive: true });
+  fromScroll();
+  tilt.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    hover = true;
+    const r = tilt.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    tilt.style.setProperty("--ry", `${(x - 0.5) * 22}deg`);
+    tilt.style.setProperty("--rx", `${(0.5 - y) * 16}deg`);
+    tilt.style.setProperty("--gx", `${x * 100}%`);
+    tilt.style.setProperty("--gy", `${y * 100}%`);
+  });
+  tilt.addEventListener("pointerleave", () => {
+    hover = false;
+    fromScroll();
+  });
+}
+
 // Odkrývaná patička: pojistka pro případ, že je vyšší než viewport
 const footer = document.querySelector(".site-footer");
 const checkFooter = () =>
@@ -82,4 +113,14 @@ form?.addEventListener("submit", (e) => {
     `${d.get("bericht")}\n\n${d.get("vorname")} ${d.get("nachname")}\n${d.get("email")}`
   );
   window.location.href = `mailto:aranka.pilates@web.de?subject=${subject}&body=${body}`;
+});
+
+// Mapa: iframe Google Maps se vloží až po kliknutí na „Karte laden" (DSGVO)
+document.querySelector(".map-consent button")?.addEventListener("click", (e) => {
+  const box = e.currentTarget.closest(".map-consent");
+  const iframe = document.createElement("iframe");
+  iframe.src = box.dataset.mapSrc;
+  iframe.title = "Karte – Balance Quelle, Ahornallee 36, 86899 Landsberg am Lech";
+  iframe.allowFullscreen = true;
+  box.replaceWith(iframe);
 });

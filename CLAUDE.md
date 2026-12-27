@@ -9,8 +9,11 @@ Ahornallee 36, Landsberg am Lech, Německo. Je to ručně kódovaná náhrada je
 původního Wix webu (www.balance-quelle.com). Statické HTML/CSS/JS, žádný
 framework, žádný build — co je v repu, to se servíruje.
 
-- Náhled: https://romantycka.github.io/Balance-quelle/ (GitHub Pages, auto-deploy z main)
-- Cca říjen 2026: převod na doménu balance-quelle.com přes Cloudflare
+- Náhled: https://makeworks-urbio.github.io/Balance-quelle/ (GitHub Pages, auto-deploy z main)
+- Ostrá doména: https://balance-quelle.com (od 1. 12. 2026; soubor CNAME v repu,
+  github.io adresa na ni přesměrovává). Registrátor Webglobe, DNS v Cloudflare
+  (NS ace/zita.ns.cloudflare.com od 11. 12. 2026, SSL režim Full, web proxied).
+  E-mail domény je na Seznam Email Profi — MX záznamy nikdy neměnit.
 - Majitel repa a spolupráce: uživatel (česky); Aranka žije v Německu
 
 ## Dvě větve — POZOR, nepleť si je
@@ -18,11 +21,11 @@ framework, žádný build — co je v repu, to se servíruje.
 | větev | co to je | kdy do ní sahat |
 |-------|----------|-----------------|
 | `main` | **ostrá verze**, běží na GitHub Pages | běžné úpravy webu |
-| `cms`  | **verze 2 s administrací** pro Aranku (Decap CMS, popup, ceny/aktuality z JSON) | jen když uživatel mluví o administraci/CMS |
+| `cms`  | **verze 2 s administrací** pro Aranku (vlastní administrace v `_admin/`, popup, ceny/aktuality z JSON) | jen když uživatel mluví o administraci/CMS |
 
 - `cms` vychází z `main` a je o commity navíc — viz ADMIN.md (jen na větvi `cms`).
 - **Nikdy nemerguj `cms` do `main` bez výslovného pokynu uživatele.** Zprovoznění
-  vyžaduje OAuth (jeho účty), do té doby zůstává `cms` stranou.
+  vyžaduje jeho účty (Cloudflare Access, klíč ke GitHubu), do té doby zůstává `cms` stranou.
 - Změnu, která patří oběma (oprava webu), udělej na `main` a pak
   `git switch cms && git merge main`.
 - Cache-buster (viz pravidlo 2) má na každé větvi jinou hodnotu — vždy zvyšuj
@@ -54,6 +57,10 @@ framework, žádný build — co je v repu, to se servíruje.
   prvcích = JS parallax (main.js). Vše respektuje prefers-reduced-motion.
 - Videa na pozadí (assets/video/) jsou z původního Wix webu, zpomalená přes
   `data-rate` atribut (main.js nastavuje playbackRate).
+- Písma jsou lokálně v assets/fonts/ (@font-face na začátku style.css).
+  Google Fonts nikdy nenačítat z CDN (DSGVO, riziko Abmahnung).
+- Mapa Google se načte až po kliknutí na „Karte laden“ (main.js). Žádný
+  externí iframe/skript nevkládat napřímo bez souhlasu.
 - Obrázky: assets/img/web/ = optimalizované pro web (používat tyto);
   assets/img/original/ = archiv originálů z Wixu (nemazat, nepoužívat přímo).
 - Kontaktní formulář = mailto na aranka.pilates@web.de (statický web nemá
@@ -73,18 +80,19 @@ Konflikt = na jednom stroji se zapomnělo pushnout; vyřeš merge, nic neztráce
 Poprvé na novém počítači:
 
 ```
-cd ~/claude/code && git clone https://github.com/romantycka/Balance-quelle.git
+cd ~/claude/code && git clone https://github.com/MakeWorks-Urbio/Balance-quelle.git
 ```
 
 Když `git push` selže na autentizaci, proveď uživatele přes `gh auth login`
-(účet **romantycka**, protokol HTTPS). Neřeš to za něj tokenem v kódu.
+(účet **MakeWorks-Urbio**, protokol HTTPS). Neřeš to za něj tokenem v kódu.
 
 ## Co ještě čeká
 
 - Sekce Yoga (až Aranka dodá texty/ceny/fotky).
-- Před nasazením na doménu: Aranka musí zkontrolovat datenschutz.html
-  (vynechané odstavce o Wix hostingu a Google Analytics; přibyl Google Maps
-  embed) — v souboru je komentář.
-- Zprovoznění administrace na větvi `cms`: OAuth proxy (Cloudflare Worker),
-  GitHub OAuth App, účet pro Aranku, merge do main. Postup v ADMIN.md
+- Aranka by měla přečíst datenschutz.html — 11. 12. 2026 ji Claude na výslovný
+  pokyn uživatele přepsal (GitHub Pages, Cloudflare, lokální písma, Google Maps
+  za klikem, aktuální práva a právní základy). Při každé nové externí službě
+  (embed, analytika, písma z CDN…) je nutné Datenschutz doplnit.
+- Zprovoznění administrace na větvi `cms`: Cloudflare Access,
+  klíč ke GitHubu, nasazení Workeru z `_admin/`, merge do main. Postup v ADMIN.md
   (na větvi `cms`). Vyžaduje uživatelovy účty — sám to nedokončíš.
