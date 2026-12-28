@@ -74,9 +74,6 @@ Testy: `npm test`.
      `INSTAGRAM_APP_ID` ve `wrangler.jsonc`. **Instagram app secret** vlož přes
      `npx wrangler secret put INSTAGRAM_APP_SECRET`, pak `npm run deploy`.
      Potom už Aranka klikne na „Připojit Instagram“.
-   - **Datenschutz:** před zapnutím na ostrém webu upravit větu v
-     `datenschutz.html`, že se na webu nezobrazuje obsah sociálních sítí
-     („…es werden keine Inhalte oder Plugins der Plattformen eingebunden“).
 7. **Ostrý provoz:** sloučit `cms` do `main`, přepnout `GITHUB_BRANCH` na
    `main` a znovu `npm run deploy`.
 
