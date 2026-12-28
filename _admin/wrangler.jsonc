@@ -13,8 +13,8 @@
     // Zkušební provoz: "cms". Po sloučení do main přepnout na "main".
     "GITHUB_BRANCH": "cms",
     // Doplnit podle ADMIN.md. Dokud jsou prázdné, Worker nikoho nepustí.
-    "TEAM_DOMAIN": "",
-    "POLICY_AUD": "",
+    "TEAM_DOMAIN": "https://gentle-snowflake-5dac.cloudflareaccess.com",
+    "POLICY_AUD": "ab35436ddc765b8b02b8d2c22a66babf565c73df1861f7989e7346ac48cea6a8",
     // Aplikace u Mety pro Instagram. Dokud je prázdné, připojení Instagramu se nenabízí.
     "INSTAGRAM_APP_ID": ""
   },
