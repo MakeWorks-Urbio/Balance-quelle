@@ -59,17 +59,21 @@ Testy: `npm test`.
    neprojeví. Ověř přihlášení, uložení, a že cizí e-mail se dovnitř nedostane.
 6. **Instagram** (nepovinné, jde doplnit kdykoli):
    - Arančin účet musí být profesní a veřejný (`balance_quelle` je).
-   - Na https://developers.facebook.com/apps vytvoř aplikaci: use case *Other*,
-     typ *Business*, a přidej produkt **Instagram** → *API setup with Instagram
-     login*. Schválení Metou (App Review) není potřeba, stačí Standard Access,
-     dokud aplikace slouží jen účtu, který je v ní přidaný.
+   - Na https://developers.facebook.com/apps vytvoř aplikaci s use case
+     **Manage messaging & content on Instagram** a v něm (*Customize*) otevři
+     **API setup with Instagram login**. Ne „Unified login“, ten administrace
+     nepoužívá. Schválení Metou (App Review) není potřeba, stačí Standard
+     Access, dokud aplikace slouží jen účtu, který je v ní přidaný.
    - V části *Generate access tokens* → **Add account** přidej účet
-     `balance_quelle` (přihlásit se musí Aranka). Samotný token nepotřebuješ.
+     `balance_quelle`. Pozvánku Aranka přijme na instagram.com: Settings →
+     Website permissions → Apps and websites → Tester invites. Token
+     negeneruj, administrace si ho vyřídí sama. Webhooks přeskoč.
    - *Set up Instagram business login* → Redirect URL
      `https://admin.balance-quelle.com/api/instagram/zpet`
-   - Instagram App ID dej do `INSTAGRAM_APP_ID` ve `wrangler.jsonc`, tajný klíč
-     vlož přes `npx wrangler secret put INSTAGRAM_APP_SECRET`, pak
-     `npm run deploy`. Potom už Aranka klikne na „Připojit Instagram“.
+   - **Instagram app ID** (ne „App ID“ z App settings) dej do
+     `INSTAGRAM_APP_ID` ve `wrangler.jsonc`. **Instagram app secret** vlož přes
+     `npx wrangler secret put INSTAGRAM_APP_SECRET`, pak `npm run deploy`.
+     Potom už Aranka klikne na „Připojit Instagram“.
    - **Datenschutz:** před zapnutím na ostrém webu upravit větu v
      `datenschutz.html`, že se na webu nezobrazuje obsah sociálních sítí
      („…es werden keine Inhalte oder Plugins der Plattformen eingebunden“).
