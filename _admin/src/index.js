@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { zpracuj } from "./admin.js";
+import { synchronizuj } from "./instagram.js";
 
 let klice;
 
@@ -18,4 +19,6 @@ const prihlasen = async (request, env) => {
 
 export default {
   fetch: (request, env) => zpracuj(request, env, { prihlasen }),
+  // Pravidelné načtení nových příspěvků (crons ve wrangler.jsonc).
+  scheduled: (_, env) => synchronizuj(env),
 };

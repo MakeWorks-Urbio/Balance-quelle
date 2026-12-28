@@ -1,7 +1,7 @@
 # Administrace obsahu (větev `cms`)
 
-Aranka si sama mění **ceník** (Reiki, Massage), **aktuality** a **oznámení
-na úvodní stránce** na adrese `admin.balance-quelle.com`. Přihlašuje se kódem,
+Aranka si sama mění **ceník** (Reiki, Massage), **aktuality**, **oznámení
+na úvodní stránce** a zobrazení **Instagramu** na adrese `admin.balance-quelle.com`. Přihlašuje se kódem,
 který jí přijde na e-mail. GitHub ani heslo nepotřebuje. Návod pro ni je
 v NAVOD-ARANKA.md.
 
@@ -21,6 +21,11 @@ Aranka → Cloudflare Access (kód na e-mail) → Worker (_admin/) → GitHub �
   `TEAM_DOMAIN` a `POLICY_AUD` nepustí nikoho.
 - Klíč ke GitHubu je jen v Cloudflare jako tajná proměnná, nikdy v repu.
 - Složka začíná podtržítkem, aby ji GitHub Pages nepublikovaly.
+- **Instagram:** Aranka se přihlásí tlačítkem v administraci. Worker pak každou
+  hodinu zkontroluje 4 poslední příspěvky, náhledy uloží do
+  `assets/img/instagram/` a seznam do `content/instagram.json`. Prohlížeč
+  návštěvníka se s Instagramem spojí až po kliknutí na příspěvek.
+  Klíč k účtu je v úložišti Workeru (KV) a prodlužuje se sám.
 - Ceník Pilates v administraci není, protože na webu ceny Pilates nejsou.
 
 ## Vyzkoušení na počítači
@@ -29,7 +34,9 @@ Aranka → Cloudflare Access (kód na e-mail) → Worker (_admin/) → GitHub �
 cd _admin && npm install && npm run nahled
 ```
 
-Otevři http://localhost:8124. Běží bez přihlášení a změny se nikam neukládají.
+Administrace běží na http://localhost:8124, web s právě provedenými změnami na
+http://localhost:8125. Bez přihlášení, nic se nikam neukládá a místo skutečného
+Instagramu jsou ukázkové příspěvky.
 Testy: `npm test`.
 
 ## Zprovoznění (jednou, potřebuje účty majitele)
@@ -50,7 +57,23 @@ Testy: `npm test`.
    `npx wrangler secret put GITHUB_TOKEN` (klíč vložit až na výzvu).
 5. **Zkouška:** `GITHUB_BRANCH` je `cms`, změny se tedy na ostrém webu
    neprojeví. Ověř přihlášení, uložení, a že cizí e-mail se dovnitř nedostane.
-6. **Ostrý provoz:** sloučit `cms` do `main`, přepnout `GITHUB_BRANCH` na
+6. **Instagram** (nepovinné, jde doplnit kdykoli):
+   - Arančin účet musí být profesní a veřejný (`balance_quelle` je).
+   - Na https://developers.facebook.com/apps vytvoř aplikaci: use case *Other*,
+     typ *Business*, a přidej produkt **Instagram** → *API setup with Instagram
+     login*. Schválení Metou (App Review) není potřeba, stačí Standard Access,
+     dokud aplikace slouží jen účtu, který je v ní přidaný.
+   - V části *Generate access tokens* → **Add account** přidej účet
+     `balance_quelle` (přihlásit se musí Aranka). Samotný token nepotřebuješ.
+   - *Set up Instagram business login* → Redirect URL
+     `https://admin.balance-quelle.com/api/instagram/zpet`
+   - Instagram App ID dej do `INSTAGRAM_APP_ID` ve `wrangler.jsonc`, tajný klíč
+     vlož přes `npx wrangler secret put INSTAGRAM_APP_SECRET`, pak
+     `npm run deploy`. Potom už Aranka klikne na „Připojit Instagram“.
+   - **Datenschutz:** před zapnutím na ostrém webu upravit větu v
+     `datenschutz.html`, že se na webu nezobrazuje obsah sociálních sítí
+     („…es werden keine Inhalte oder Plugins der Plattformen eingebunden“).
+7. **Ostrý provoz:** sloučit `cms` do `main`, přepnout `GITHUB_BRANCH` na
    `main` a znovu `npm run deploy`.
 
 Po spuštění platí `git pull` před každou prací dvojnásob: Aranka zapisuje do

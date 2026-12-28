@@ -14,7 +14,13 @@
     "GITHUB_BRANCH": "cms",
     // Doplnit podle ADMIN.md. Dokud jsou prázdné, Worker nikoho nepustí.
     "TEAM_DOMAIN": "",
-    "POLICY_AUD": ""
-  }
-  // GITHUB_TOKEN je tajný: npx wrangler secret put GITHUB_TOKEN
+    "POLICY_AUD": "",
+    // Aplikace u Mety pro Instagram. Dokud je prázdné, připojení Instagramu se nenabízí.
+    "INSTAGRAM_APP_ID": ""
+  },
+  // Přihlášení k Instagramu. Úložiště založí wrangler sám při prvním nasazení.
+  "kv_namespaces": [{ "binding": "ULOZISTE" }],
+  // Každou hodinu zkontroluje nové příspěvky na Instagramu.
+  "triggers": { "crons": ["17 * * * *"] }
+  // Tajné hodnoty: npx wrangler secret put GITHUB_TOKEN (a INSTAGRAM_APP_SECRET)
 }

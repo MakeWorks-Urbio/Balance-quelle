@@ -2,27 +2,32 @@
 <html lang="cs">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Úpravy webu | Balance Quelle</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Správa webu | Balance Quelle</title>
   <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/png" href="apple-touch-icon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Můj web">
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-<header>
-  <img src="logo_aranka_neu.png" alt="Balance Quelle" width="120" height="90">
-  <nav>
-    <a href="https://balance-quelle.com" target="_blank" rel="noopener">Otevřít web</a>
-    <a href="/cdn-cgi/access/logout">Odhlásit</a>
-  </nav>
-</header>
-<main id="obsah"><p class="nacitani">Načítám…</p></main>
-<div class="lista" id="lista" hidden>
-  <p id="stav" role="status"></p>
-  <button type="button" class="hlavni" id="ulozit">Uložit změny</button>
+<aside class="panel">
+  <a class="znacka" href="#prehled">
+    <img src="apple-touch-icon.png" alt="" width="40" height="40">
+    <span><strong>Balance Quelle</strong><small>Správa webu</small></span>
+  </a>
+  <nav class="menu" id="menu" aria-label="Části webu"></nav>
+  <div class="odkazy" id="odkazy"></div>
+</aside>
+<main id="obsah" tabindex="-1"><div class="nacitani" role="status" aria-label="Načítám"></div></main>
+<div class="lista" id="lista" role="region" aria-label="Uložení změn" hidden>
+  <span>Neuložené změny</span>
+  <button type="button" class="tl tiche" id="zahodit">Zahodit</button>
+  <button type="button" class="tl hlavni" id="ulozit">Uložit</button>
 </div>
+<div class="hlaska" id="hlaska" role="status"></div>
+<dialog id="dialog" aria-labelledby="dialog-nadpis"></dialog>
 <script type="module" src="admin.js"></script>
 </body>
 </html>

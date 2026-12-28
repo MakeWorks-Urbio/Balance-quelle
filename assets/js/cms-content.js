@@ -1,4 +1,4 @@
-// Obsah spravovaný přes administraci (_admin/): ceny, aktuality, popup.
+// Obsah spravovaný přes administraci (_admin/): ceny, aktuality, Instagram, popup.
 // Statický obsah v HTML zůstává jako fallback — přepíše se jen při úspěšném
 // načtení JSON, takže bez content/ souborů web vypadá beze změny.
 
@@ -50,6 +50,27 @@ if (postsWrap) {
         </article>`
       )
       .join("");
+  });
+}
+
+// --- Instagram (index.html) ---
+// Náhledy leží na našem webu, s Instagramem se prohlížeč spojí až po kliknutí.
+const insta = document.getElementById("instagram");
+if (insta) {
+  loadJSON("content/instagram.json").then((data) => {
+    if (data?.aktiv !== "ano" || !data.beitraege?.length) return;
+    insta.querySelector("h2").textContent = `@${data.konto}`;
+    insta.querySelector(".insta-btn").href = `https://www.instagram.com/${encodeURIComponent(data.konto)}/`;
+    insta.querySelector(".insta-grid").innerHTML = data.beitraege
+      .map(
+        (p) => `<li><a href="${escapeHtml(p.link)}" target="_blank" rel="noopener">
+          <img src="${escapeHtml(p.bild)}" alt="${escapeHtml(p.text || "Instagram")}" loading="lazy">
+          ${p.video ? '<span class="insta-video"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg></span>' : ""}
+          ${p.text ? `<span class="insta-text" aria-hidden="true"><span>${escapeHtml(p.text)}</span></span>` : ""}
+        </a></li>`
+      )
+      .join("");
+    insta.hidden = false;
   });
 }
 
