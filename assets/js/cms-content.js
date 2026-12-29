@@ -16,6 +16,9 @@ const loadJSON = async (path) => {
   }
 };
 
+// Formátovaný text (pole text) je HTML, které před uložením kontroluje
+// _admin/src/validace.js: jen odstavce, nadpisy, seznamy, tučné a kurzíva.
+
 // --- Ceník (reiki.html / massage.html) ---
 const priceList = document.querySelector("[data-preise]");
 if (priceList) {
@@ -42,10 +45,11 @@ if (postsWrap) {
     postsWrap.innerHTML = posts
       .map(
         (p) => `<article class="post-card">
-          <img src="${escapeHtml(p.bild)}" alt="${escapeHtml(p.titel)}" loading="lazy">
-          <div class="post-body">
-            <p class="post-date">${escapeHtml(p.datum)}</p>
+          ${p.bild ? `<img src="${escapeHtml(p.bild)}" alt="${escapeHtml(p.titel)}" loading="lazy">` : ""}
+          <div class="post-body" data-hintergrund="${escapeHtml(p.hintergrund)}" data-ausrichtung="${escapeHtml(p.ausrichtung)}">
             <h3>${escapeHtml(p.titel)}</h3>
+            ${p.text ? `<div class="freitext">${p.text}</div>` : ""}
+            <p class="post-date">${escapeHtml(p.datum)}</p>
           </div>
         </article>`
       )
@@ -84,8 +88,11 @@ if (popup) {
 
     popup.querySelector("h3").textContent = data.titel ?? "";
     const textEl = popup.querySelector(".popup-text");
-    textEl.textContent = data.text ?? "";
+    textEl.innerHTML = data.text ?? "";
     textEl.hidden = !data.text;
+    const telo = popup.querySelector(".popup-body");
+    telo.dataset.hintergrund = data.hintergrund ?? "";
+    telo.dataset.ausrichtung = data.ausrichtung ?? "mitte";
 
     const img = popup.querySelector(".popup-bild");
     if (data.bild) {

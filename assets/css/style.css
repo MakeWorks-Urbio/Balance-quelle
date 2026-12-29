@@ -820,20 +820,37 @@ h3 { font-size: clamp(1.6rem, 2.7vw, 2.1rem); }
   gap: clamp(1.4rem, 3vw, 2.4rem);
 }
 .post-card {
+  display: flex;
+  flex-direction: column;
   background: #fff;
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: var(--shadow-card);
 }
 .post-card img { width: 100%; }
-.post-card .post-body { padding: 1.4rem 1.6rem 1.8rem; }
-.post-card .post-date {
-  font-size: .8rem;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  color: var(--mauve);
-}
-.post-card h3 { margin: .3rem 0 0; }
+.post-card:not(:has(img)) { align-self: start; } /* bez obrázku se nenatahuje podle sousední */
+.post-card .post-body { flex: 1; padding: 1.4rem 1.6rem 1.4rem; }
+.post-card .post-date { margin: .9rem 0 0; font-size: .75rem; color: var(--mauve-dark); }
+.post-card h3 { margin: 0; }
+.post-card .freitext { margin-top: .7rem; }
+
+/* Text z administrace (aktuality a popup) s volitelným pozadím a zarovnáním */
+.freitext { overflow-wrap: anywhere; }
+.freitext > * { margin: 0 0 .7em; }
+.freitext > :last-child { margin-bottom: 0; }
+.freitext h4 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 500; line-height: 1.2; }
+.freitext strong { font-weight: 500; }
+.freitext ul { width: fit-content; padding-left: 1.2em; text-align: left; }
+[data-ausrichtung="mitte"] { text-align: center; }
+[data-ausrichtung="mitte"] .freitext ul { margin-inline: auto; }
+[data-ausrichtung="links"] { text-align: left; }
+[data-hintergrund="creme"] { background: var(--cream); }
+[data-hintergrund="sand"] { background: var(--sand-light); }
+[data-hintergrund="mauve"] { background: var(--mauve-dark); }
+[data-hintergrund="dunkel"] { background: var(--mauve-deep); }
+:is([data-hintergrund="mauve"], [data-hintergrund="dunkel"]) { color: #fff; }
+:is([data-hintergrund="mauve"], [data-hintergrund="dunkel"]) :is(h3, .post-date) { color: inherit; }
+:is([data-hintergrund="mauve"], [data-hintergrund="dunkel"]) .btn.solid { color: var(--mauve-deep); background: #fff; border-color: #fff; }
 
 /* ---------- Parallaxové pásy (pevné pozadí) ---------- */
 
@@ -1046,7 +1063,8 @@ h3 { font-size: clamp(1.6rem, 2.7vw, 2.1rem); }
   box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .5);
 }
 .popup-bild { width: 100%; }
-.popup-body { padding: 1.6rem 1.8rem 2rem; text-align: center; }
+.popup-body { padding: 1.6rem 1.8rem 2rem; }
+.popup-bild[hidden] + .popup-body { padding-top: 3.4rem; } /* místo pro křížek */
 .popup-body h3 { margin-bottom: .4rem; }
 .popup-body .popup-text { margin: 0 0 1.2rem; }
 .popup-close {

@@ -32,6 +32,12 @@ const IKONY = {
   pridat: '<path d="M12 5v14M5 12h14"/>',
   obrazek: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
   obnovit: '<path d="M20 11a8 8 0 0 0-14.3-4L3 9.500M3 4v5.500h5.500M4 13a8 8 0 0 0 14.3 4l2.7-2.500M21 20v-5.500h-5.5"/>',
+  tucne: '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.500 3.500 0 0 1 0 7H7z"/>',
+  kurziva: '<path d="M10 5h7M7 19h7M14 5l-4 14"/>',
+  nadpis: '<path d="M6 5v14M18 5v14M6 12h12"/>',
+  odrazky: '<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>',
+  vlevo: '<path d="M4 6h16M4 12h10M4 18h13"/>',
+  naStred: '<path d="M4 6h16M7 12h10M5.500 18h13"/>',
   ok: '<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   chyba: '<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5M12 16h.01"/>',
   zavrit: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -130,8 +136,8 @@ const zmena = () => {
 
 // --- Stavební prvky formulářů ---
 
-const vstup = (objekt, klic, { viceradkove, maxLength = 120, ...dalsi } = {}) => {
-  const v = el(viceradkove ? "textarea" : "input", { value: objekt[klic] ?? "", maxLength, ...dalsi });
+const vstup = (objekt, klic, { maxLength = 120, ...dalsi } = {}) => {
+  const v = el("input", { value: objekt[klic] ?? "", maxLength, ...dalsi });
   v.oninput = () => {
     objekt[klic] = v.value;
     zmena();
@@ -165,7 +171,7 @@ const pripravFotku = async (soubor) => {
   }
 };
 
-const foto = (objekt, { povinne }) => {
+const foto = (objekt) => {
   const obal = el("div", { className: "foto" });
   const vykresliFoto = () => {
     const vyber = el("input", { type: "file", accept: "image/*", hidden: true });
@@ -185,13 +191,137 @@ const foto = (objekt, { povinne }) => {
         bild ? obrazek(bild) : ikona("obrazek"),
         el("span", { className: "popis", textContent: bild ? "Vyměnit" : "Přidat obrázek" })),
       vyber,
-      ...(bild && !povinne
-        ? [tlacitko("Odebrat obrázek", () => { objekt.bild = ""; zmena(); vykresliFoto(); }, { trida: "tiche", obrazek: "smazat" })]
+      ...(bild
+        ? [tlacitko("Odebrat", () => { objekt.bild = ""; zmena(); vykresliFoto(); }, { trida: "tiche", obrazek: "smazat" })]
         : [])
     );
   };
   vykresliFoto();
   return obal;
+};
+
+// --- Formátovaný text ---
+
+// Převede obsah editoru na HTML jen z povolených značek (stejné hlídá validace.js).
+// Styly a značky, které si přidá prohlížeč, se tím zahodí.
+const bezpecne = (s) =>
+  s.replace(/\u00a0/g, " ").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const PISMO = { B: "strong", STRONG: "strong", I: "em", EM: "em" };
+const radkove = (uzel) => {
+  if (uzel.nodeType === Node.TEXT_NODE) return bezpecne(uzel.data);
+  if (uzel.nodeName === "BR") return "<br>";
+  const uvnitr = [...uzel.childNodes].map(radkove).join("");
+  const z = PISMO[uzel.nodeName];
+  return z && uvnitr ? `<${z}>${uvnitr}</${z}>` : uvnitr;
+};
+const cistyText = (editor) => {
+  const bloky = [];
+  const projdi = (rodic, znacka) => {
+    let radek = "";
+    const uzavri = () => {
+      if (radek) bloky.push(`<${znacka}>${radek}</${znacka}>`);
+      radek = "";
+    };
+    for (const u of rodic.childNodes) {
+      if (/^(P|DIV|H[1-6]|UL|OL)$/.test(u.nodeName)) {
+        uzavri();
+        if (/^[UO]L$/.test(u.nodeName)) {
+          const body = [...u.children].map((li) => `<li>${radkove(li)}</li>`).join("");
+          if (body) bloky.push(`<ul>${body}</ul>`);
+        } else {
+          projdi(u, u.nodeName[0] === "H" ? "h4" : "p");
+        }
+      } else {
+        radek += radkove(u);
+      }
+    }
+    uzavri();
+  };
+  projdi(editor, "p");
+  const prazdny = (b) => !b.replace(/<[^>]*>/g, "").trim();
+  while (bloky.length && prazdny(bloky[0])) bloky.shift();
+  while (bloky.length && prazdny(bloky.at(-1))) bloky.pop();
+  return bloky.join("");
+};
+const jenText = (html) =>
+  new DOMParser().parseFromString(html.replace(/<\/(p|h4|li)>|<br>/g, " "), "text/html").body.textContent;
+
+const POZADI = [["", "Bez pozadí"], ["creme", "Krémové"], ["sand", "Pískové"], ["mauve", "Fialové"], ["dunkel", "Tmavé"]];
+const ZAROVNANI = [["links", "Zarovnat vlevo", "vlevo"], ["mitte", "Zarovnat na střed", "naStred"]];
+
+const textovyBlok = (objekt) => {
+  const editor = el("div", { className: "editor freitext", contentEditable: "true", role: "textbox", ariaMultiLine: "true", ariaLabel: "Text" });
+  editor.innerHTML = objekt.text;
+
+  // Po klepnutí na tlačítko musí zůstat označený text, proto mousedown nic neudělá.
+  const nastroj = (popis, jmeno, onclick) =>
+    Object.assign(ikonove(popis, jmeno, onclick), { onmousedown: (e) => e.preventDefault() });
+  const prikaz = (jmeno, hodnota) => {
+    editor.focus();
+    document.execCommand(jmeno, false, hodnota);
+    zmeneno();
+  };
+  const jeNadpis = () => document.queryCommandValue("formatBlock") === "h4";
+  const formaty = [
+    [nastroj("Tučně", "tucne", () => prikaz("bold")), () => document.queryCommandState("bold")],
+    [nastroj("Kurzíva", "kurziva", () => prikaz("italic")), () => document.queryCommandState("italic")],
+    [nastroj("Mezititulek", "nadpis", () => prikaz("formatBlock", jeNadpis() ? "p" : "h4")), jeNadpis],
+    [nastroj("Odrážky", "odrazky", () => prikaz("insertUnorderedList")), () => document.queryCommandState("insertUnorderedList")],
+  ];
+  const obnovFormaty = () => {
+    for (const [b, plati] of formaty) b.ariaPressed = String(plati());
+  };
+  const zmeneno = () => {
+    objekt.text = cistyText(editor);
+    editor.classList.toggle("prazdny", !editor.textContent && !editor.querySelector("li"));
+    obnovFormaty();
+    zmena();
+  };
+  editor.oninput = zmeneno;
+  editor.onkeyup = editor.onmouseup = obnovFormaty;
+  editor.onfocus = () => {
+    document.execCommand("styleWithCSS", false, false);
+    document.execCommand("defaultParagraphSeparator", false, "p");
+    obnovFormaty();
+  };
+  editor.onpaste = (e) => {
+    e.preventDefault();
+    document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
+  };
+  editor.ondrop = (e) => e.preventDefault();
+  editor.classList.toggle("prazdny", !objekt.text);
+
+  // Volba jedné možnosti ze skupiny (zarovnání, pozadí).
+  const volba = (klic, tlacitka) => {
+    const oznac = () => {
+      editor.dataset[klic] = objekt[klic];
+      for (const [hodnota, b] of tlacitka) b.ariaPressed = String(hodnota === objekt[klic]);
+    };
+    for (const [hodnota, b] of tlacitka) {
+      b.onclick = () => {
+        objekt[klic] = hodnota;
+        oznac();
+        zmena();
+      };
+    }
+    oznac();
+    return tlacitka.map(([, b]) => b);
+  };
+  const zarovnani = volba("ausrichtung", ZAROVNANI.map(([h, popis, jmeno]) => [h, nastroj(popis, jmeno)]));
+  const pozadi = volba("hintergrund", POZADI.map(([h, popis]) => {
+    const b = el("button", { type: "button", className: "barva", title: popis, ariaLabel: `Pozadí: ${popis}` });
+    b.dataset.hintergrund = h;
+    return [h, b];
+  }));
+
+  return el("div", { className: "textblok" },
+    el("p", { className: "popisek" }, "Text ", el("small", { textContent: "nepovinný" })),
+    el("div", { className: "ramecek" },
+      el("div", { className: "nastroje", role: "toolbar", ariaLabel: "Vzhled textu" },
+        el("div", {}, formaty.map(([b]) => b)),
+        el("div", {}, zarovnani),
+        el("div", { className: "barvy" }, el("span", { textContent: "Pozadí" }), pozadi)),
+      editor));
 };
 
 // Seznam položek: přidání, mazání (s možností vrátit) a pořadí.
@@ -238,7 +368,8 @@ const kartaPrehledu = (klic, stav, nahled, popis) =>
     el("p", { className: "maly sedy", textContent: popis }));
 const prazdno = (text) => el("div", { className: "prazdno", textContent: text });
 const radaObrazku = (polozky) =>
-  el("div", { className: "obrazky" }, polozky.slice(0, 4).map((p) => obrazek(p.bild)));
+  el("div", { className: "obrazky" }, polozky.slice(0, 4).map((p) =>
+    p.bild ? obrazek(p.bild) : el("span", { textContent: p.titel })));
 
 const prehled = () => {
   const { preise, aktuelles, popup } = Object.fromEntries(Object.entries(obsah).map(([k, v]) => [k, v.data]));
@@ -256,7 +387,7 @@ const prehled = () => {
       kartaPrehledu("popup", stitek(zapnuto ? "Zapnuté" : "Vypnuté", zapnuto ? "ano" : ""),
         el("div", { className: "ukazka" },
           popup.bild && obrazek(popup.bild),
-          el("div", {}, el("strong", { textContent: popup.titel }), el("p", { className: "sedy", textContent: popup.text }))),
+          el("div", {}, el("strong", { textContent: popup.titel }), el("p", { className: "sedy", textContent: jenText(popup.text) }))),
         zapnuto ? "Návštěvníci ho vidí po otevření webu" : "Návštěvníci ho teď nevidí"),
       kartaPrehledu("preise", null,
         el("ul", { className: "ceny" }, ceny.slice(0, 4).map((c) =>
@@ -309,15 +440,17 @@ const oznameni = (d) => {
 
   const okno = el("div", { className: "okno" });
   poZmene = () => {
+    const text = el("div", { className: "freitext" });
+    text.innerHTML = d.text;
+    const telo = el("div", { className: "telo" },
+      el("h3", { textContent: d.titel }),
+      d.text && text,
+      d.button_link && d.button_text && el("b", { textContent: d.button_text }));
+    Object.assign(telo.dataset, { hintergrund: d.hintergrund, ausrichtung: d.ausrichtung });
     okno.classList.toggle("vypnuto", d.aktiv !== "ano");
     okno.replaceChildren(
       el("div", { className: "platno" },
-        el("div", { className: "popup" },
-          d.bild && obrazek(d.bild),
-          el("div", {},
-            el("h3", { textContent: d.titel }),
-            d.text && el("p", { textContent: d.text }),
-            d.button_link && d.button_text && el("b", { textContent: d.button_text }))))
+        el("div", { className: "popup" }, d.bild && obrazek(d.bild), telo))
     );
   };
   poZmene();
@@ -335,8 +468,8 @@ const oznameni = (d) => {
         })),
       el("section", { className: "karta vnitrek" },
         pole("Nadpis", vstup(d, "titel")),
-        pole("Text", vstup(d, "text", { viceradkove: true, maxLength: 600 })),
-        foto(d, { povinne: false }),
+        textovyBlok(d),
+        foto(d),
         pole("Kam vede tlačítko", stranka),
         napis)),
     el("div", { className: "nahled" }, el("p", { textContent: "Náhled" }), okno));
@@ -433,15 +566,16 @@ const CASTI = {
     nazev: "Aktuality",
     stranka: () => {
       const s = seznam(koncept("aktuelles").beitraege, {
-        nova: () => ({ titel: "", datum: "", bild: "" }),
+        nova: () => ({ titel: "", datum: "", bild: "", text: "", hintergrund: "", ausrichtung: "links" }),
         nahoru: true,
         textPridat: "Přidat aktualitu",
         polozka: (p, akce) =>
           el("section", { className: "karta vnitrek aktualita" },
-            foto(p, { povinne: true }),
-            el("div", {},
-              pole("Nadpis", vstup(p, "titel")),
-              pole("Datum", vstup(p, "datum", { maxLength: 40 }), "třeba 8. Apr."),
+            foto(p),
+            pole("Nadpis", vstup(p, "titel")),
+            textovyBlok(p),
+            el("div", { className: "paticka" },
+              el("span", { className: "maly sedy", textContent: p.datum ? `Zveřejněno ${p.datum}` : "Datum se doplní samo" }),
               akce)),
       });
       s.className = "aktuality";

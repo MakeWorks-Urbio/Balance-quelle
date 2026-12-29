@@ -18,11 +18,56 @@ const seznam = (hodnota, popis, max) => {
 
 export const CESTA_OBRAZKU = /^assets\/img\/(web|uploads)\/[\w-]+\.(jpe?g|png|webp)$/i;
 
-const obrazek = (hodnota, povinne) => {
-  if (!hodnota && !povinne) return "";
-  if (!hodnota) throw new ChybaDat("Obrázek: prosím vyber.");
+const obrazek = (hodnota) => {
+  if (!hodnota) return "";
   if (!CESTA_OBRAZKU.test(hodnota)) throw new ChybaDat("Obrázek: neplatná cesta.");
   return hodnota;
+};
+
+// Formátovaný text: jen tyhle značky a bez atributů, takže do webu nejde vložit
+// skript, styl ani cizí obsah. Cokoli jiného v lomených závorkách se odmítne.
+const ZNACKY = /<\/?(?:p|h4|ul|li|strong|em)>|<br>/g;
+
+const formatovany = (hodnota) => {
+  const t = text(hodnota ?? "", "Text", { max: 10_000, povinne: false });
+  const holy = t.replace(ZNACKY, "");
+  if (/[<>]/.test(holy)) throw new ChybaDat("Text: obsahuje nepovolené formátování.");
+  if (holy.length > 3000) throw new ChybaDat("Text: je moc dlouhý (nejvíc 3000 znaků).");
+  return holy.trim() && t;
+};
+
+const HINTERGRUND = ["", "creme", "sand", "mauve", "dunkel"];
+const AUSRICHTUNG = ["links", "mitte"];
+
+const vyber = (hodnota, moznosti, popis) => {
+  if (!moznosti.includes(hodnota)) throw new ChybaDat(`${popis}: vyber z nabídky.`);
+  return hodnota;
+};
+
+const textovyBlok = (d, ausrichtung) => ({
+  text: formatovany(d?.text),
+  hintergrund: vyber(d?.hintergrund ?? "", HINTERGRUND, "Pozadí"),
+  ausrichtung: vyber(d?.ausrichtung ?? ausrichtung, AUSRICHTUNG, "Zarovnání"),
+});
+
+// Datum zveřejnění německy, třeba „8. Apr. 2026“.
+const dnes = () =>
+  new Intl.DateTimeFormat("de-DE", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Berlin",
+  }).format();
+
+const aktualita = (p) => {
+  const cista = {
+    titel: text(p?.titel, "Nadpis"),
+    // Nová aktualita přijde bez data, starým zůstane datum prvního uložení.
+    datum: text(p?.datum ?? "", "Datum", { max: 40, povinne: false }) || dnes(),
+    bild: obrazek(p?.bild),
+    ...textovyBlok(p, "links"),
+  };
+  if (!cista.bild && !cista.text) {
+    throw new ChybaDat(`Aktualita „${cista.titel}“: přidej obrázek nebo text.`);
+  }
+  return cista;
 };
 
 const cenik = (polozky, popis) => {
@@ -45,13 +90,7 @@ export const CASTI = {
   aktuelles: {
     soubor: "content/aktuelles.json",
     popis: "aktuality",
-    over: (d) => ({
-      beitraege: seznam(d?.beitraege, "Aktuality", 50).map((p) => ({
-        titel: text(p?.titel, "Nadpis"),
-        datum: text(p?.datum, "Datum", { max: 40 }),
-        bild: obrazek(p?.bild, true),
-      })),
-    }),
+    over: (d) => ({ beitraege: seznam(d?.beitraege, "Aktuality", 50).map(aktualita) }),
   },
   popup: {
     soubor: "content/popup.json",
@@ -65,8 +104,8 @@ export const CASTI = {
       return {
         aktiv,
         titel: text(d?.titel, "Nadpis", { povinne: aktiv === "ano" }),
-        text: text(d?.text, "Text", { max: 600, povinne: false }),
-        bild: obrazek(d?.bild, false),
+        ...textovyBlok(d, "mitte"),
+        bild: obrazek(d?.bild),
         button_text: text(d?.button_text, "Nápis na tlačítku", {
           max: 40,
           povinne: Boolean(button_link),

@@ -104,7 +104,11 @@ test("neplatná data se nezapíšou", async () => {
     ["preise", { ...preise.data, reiki: [{ name: "", dauer: "", preis: "1 €" }] }],
     ["preise", { ...preise.data, reiki: [{ name: "x".repeat(121), dauer: "", preis: "1 €" }] }],
     ["preise", null],
-    ["aktuelles", { beitraege: [{ titel: "A", datum: "B", bild: "" }] }],
+    ["aktuelles", { beitraege: [{ titel: "A", datum: "B", bild: "", text: "" }] }],
+    ["aktuelles", { beitraege: [{ titel: "A", datum: "B", bild: "", text: "<p><br></p>" }] }],
+    ["aktuelles", { beitraege: [{ titel: "A", text: "<p>A</p>", hintergrund: "url(x)" }] }],
+    ["popup", { ...popup.data, ausrichtung: "rechts" }],
+    ["popup", { ...popup.data, text: `<p>${"x".repeat(3001)}</p>` }],
     ["aktuelles", { beitraege: [{ titel: "A", datum: "B", bild: "https://cizi.test/a.jpg" }] }],
     ["popup", { ...popup.data, aktiv: "ano", titel: " " }],
     ["popup", { ...popup.data, button_link: "javascript:alert(1)" }],
@@ -116,6 +120,37 @@ test("neplatná data se nezapíšou", async () => {
     assert.equal(r.status, 400, JSON.stringify(data));
   }
   assert.equal(gh.zapsane.size, 0);
+});
+
+test("formátovaný text: povolené značky projdou, cokoli jiného ne", async () => {
+  const { popup } = await obsah();
+  const uloz = (text) =>
+    volej("/api/popup", { method: "PUT", telo: { data: { ...popup.data, text }, sha: popup.sha } });
+  for (const text of [
+    '<script>alert(1)</script>', '<img src=x onerror=alert(1)>', '<p onclick="x">A</p>', '<p style="x">A</p>',
+    '<a href="javascript:x">A</a>', "<<p>script>alert(1)<<p>/script>", "<scr<p>ipt>", "<P>A</P>", "<!-- x -->",
+  ]) {
+    assert.equal((await uloz(text)).status, 400, text);
+  }
+  assert.equal(gh.zapsane.size, 0);
+  const dobry = "<h4>Kurs</h4><p>Ä &amp; <strong>B</strong> <em>C</em><br>1 &lt; 2</p><ul><li>D</li></ul>";
+  const r = await uloz(dobry);
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).data.text, dobry);
+});
+
+test("aktualita: datum zveřejnění doplní server jen nové, obrázek není povinný", async () => {
+  const { aktuelles } = await obsah();
+  const nova = { titel: "Neu", bild: "", text: "<p>Text</p>", hintergrund: "sand", ausrichtung: "mitte" };
+  const r = await volej("/api/aktuelles", {
+    method: "PUT",
+    telo: { data: { beitraege: [nova, ...aktuelles.data.beitraege] }, sha: aktuelles.sha },
+  });
+  assert.equal(r.status, 200);
+  const [prvni, ...ostatni] = (await r.json()).data.beitraege;
+  assert.match(prvni.datum, /^\d{1,2}\. [A-Za-zä]+\.? \d{4}$/);
+  assert.deepEqual({ ...prvni, datum: undefined }, { ...nova, datum: undefined });
+  assert.deepEqual(ostatni, aktuelles.data.beitraege);
 });
 
 test("smazání všech aktualit je povolené", async () => {

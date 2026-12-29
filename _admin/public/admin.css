@@ -208,7 +208,8 @@ main.siroka > * { max-width: 1000px; }
 .prehled h2 { flex: 1; }
 .prehled .maly { margin-top: auto; padding-top: 1rem; }
 .obrazky { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
-.obrazky img { width: 100%; aspect-ratio: 4/5; object-fit: cover; background: var(--pole); border-radius: 10px; }
+.obrazky > * { width: 100%; aspect-ratio: 4/5; object-fit: cover; background: var(--pole); border-radius: 10px; }
+.obrazky span { padding: .5rem; overflow: hidden; font-size: .75rem; line-height: 1.3; overflow-wrap: anywhere; color: var(--sedy); }
 .prazdno { display: grid; place-items: center; min-height: 116px; padding: 1rem; text-align: center; color: var(--sedy); background: var(--pole); border-radius: 12px; }
 .ceny { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
 .ceny li { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: .55rem; border-bottom: 1px solid var(--linka); }
@@ -222,9 +223,9 @@ main.siroka > * { max-width: 1000px; }
 /* ---------- Formuláře ---------- */
 
 .pole { display: block; font-size: .875rem; font-weight: 550; }
-.pole + .pole, .pole + .foto, .foto + .pole { margin-top: 1.1rem; }
+.karta > .pole + *, .textblok + *, .foto + .pole { margin-top: 1.1rem; }
 .pole small { font-size: .8125rem; font-weight: 400; color: var(--sedy); }
-input, textarea, select {
+input, select {
   display: block;
   width: 100%;
   min-height: 44px;
@@ -238,16 +239,15 @@ input, textarea, select {
   border-radius: 11px;
   transition: background .15s, border-color .15s, box-shadow .15s;
 }
-.pole > input, .pole > textarea, .pole > select { margin-top: .4rem; }
-input::placeholder, textarea::placeholder { color: #8b92a0; }
-input:hover, textarea:hover, select:hover { border-color: #d2d6de; }
-input:focus, textarea:focus, select:focus {
+.pole > input, .pole > select { margin-top: .4rem; }
+input::placeholder { color: #8b92a0; }
+input:hover, select:hover { border-color: #d2d6de; }
+input:focus, select:focus {
   background: #fff;
   border-color: var(--modra);
   outline: none;
   box-shadow: 0 0 0 3px rgba(47, 91, 234, .16);
 }
-textarea { min-height: 7.5rem; resize: vertical; }
 select {
   appearance: none;
   padding-right: 2.5rem;
@@ -259,6 +259,40 @@ select {
 .akce { display: flex; }
 .pridat { width: 100%; color: var(--sedy); background: none; border-style: dashed; border-color: #cdd2dc; }
 .pridat:hover { color: var(--inkoust); background: var(--plocha); }
+
+/* Formátovaný text */
+.popisek { font-size: .875rem; font-weight: 550; }
+.popisek small { font-size: .8125rem; font-weight: 400; color: var(--sedy); }
+.ramecek { margin-top: .4rem; overflow: hidden; border: 1px solid var(--linka); border-radius: 13px; transition: border-color .15s, box-shadow .15s; }
+.ramecek:has(.editor:focus) { border-color: var(--modra); box-shadow: 0 0 0 3px rgba(47, 91, 234, .16); }
+.nastroje { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .9rem; padding: .3rem .4rem; border-bottom: 1px solid var(--linka); }
+.nastroje > div { display: flex; align-items: center; }
+.nastroje [aria-pressed="true"]:not(.barva) { color: var(--modra); background: #eaf0ff; }
+.barvy span { margin: 0 .35rem 0 .4rem; font-size: .8125rem; color: var(--sedy); }
+.barva { width: 36px; height: 40px; padding: 0; background: none !important; border: 0; cursor: pointer; }
+.barva::before { content: ""; display: block; width: 24px; height: 24px; margin: auto; border: 1px solid rgba(20, 23, 31, .18); border-radius: 50%; background: var(--barva, #fff); }
+.barva[aria-pressed="true"]::before { outline: 2px solid var(--modra); outline-offset: 2px; }
+.editor { min-height: 7.5rem; max-height: 60vh; padding: .9rem 1rem; overflow-y: auto; font: 300 1.0625rem/1.65 "Jost", sans-serif; color: #372e32; outline: none; }
+.editor.prazdny::before { content: "Sem napiš text…"; float: left; height: 0; color: #8b92a0; pointer-events: none; }
+.editor.prazdny[data-ausrichtung="mitte"]::before { float: none; display: block; }
+.editor.prazdny:is([data-hintergrund="mauve"], [data-hintergrund="dunkel"])::before { color: rgba(255, 255, 255, .7); }
+.editor span { font: inherit !important; color: inherit !important; background: none !important; }
+
+/* Vzhled textu jako na webu (assets/css/style.css) */
+.freitext { overflow-wrap: anywhere; }
+.freitext > * { margin: 0 0 .7em; }
+.freitext > :last-child { margin-bottom: 0; }
+.freitext h4 { font: 500 1.4rem/1.2 "Cormorant Garamond", Georgia, serif; }
+/* 600 kvůli tlačítku Tučně: od téhle hodnoty prohlížeč pozná tučné písmo. */
+.freitext :is(strong, b) { font-weight: 600; font-synthesis: none; }
+.freitext ul { width: fit-content; padding-left: 1.2em; text-align: left; }
+[data-ausrichtung="mitte"] { text-align: center; }
+[data-ausrichtung="mitte"] ul { margin-inline: auto; }
+[data-ausrichtung="links"] { text-align: left; }
+[data-hintergrund="creme"] { --barva: #f7f2ee; background: var(--barva); }
+[data-hintergrund="sand"] { --barva: #ece0d7; background: var(--barva); }
+[data-hintergrund="mauve"] { --barva: #6e565d; color: #fff; background: var(--barva); }
+[data-hintergrund="dunkel"] { --barva: #4d3b41; color: #fff; background: var(--barva); }
 
 /* Ceník */
 .cenik .vnitrek { display: grid; gap: .6rem; }
@@ -272,9 +306,11 @@ select {
 /* Aktuality */
 .aktuality { display: grid; gap: 1.25rem; }
 .aktuality .karta { margin: 0; }
-.aktualita { display: grid; grid-template-columns: 112px 1fr; gap: 1.25rem; }
-.aktualita .foto { align-items: flex-start; }
-.aktualita .akce { justify-content: flex-end; margin: .75rem -.5rem -.5rem 0; }
+.aktualita { display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 1.1rem 1.25rem; }
+.aktualita > * { margin: 0 !important; }
+.aktualita .foto { flex-direction: column; grid-row: 1 / span 3; align-self: start; gap: .25rem; }
+.paticka { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.paticka .akce { margin: -.25rem -.5rem -.5rem 0; }
 
 /* Výběr obrázku */
 .fotka {
@@ -316,12 +352,15 @@ select {
 .okno { overflow: hidden; border: 1px solid var(--linka); border-radius: 18px; box-shadow: var(--stin); }
 .okno .platno { display: grid; place-items: center; min-height: 440px; padding: 1.75rem; background: #8a7a7e; transition: filter .2s; }
 .okno.vypnuto .platno { filter: grayscale(1) opacity(.45); }
-.popup { width: 100%; overflow: hidden; font-family: "Jost", sans-serif; font-weight: 300; line-height: 1.6; text-align: center; color: #372e32; background: #fcfaf8; border-radius: 16px; box-shadow: 0 20px 50px -16px rgba(0, 0, 0, .5); }
+.popup { width: 100%; overflow: hidden; font-family: "Jost", sans-serif; font-weight: 300; line-height: 1.6; color: #372e32; background: #fcfaf8; border-radius: 16px; box-shadow: 0 20px 50px -16px rgba(0, 0, 0, .5); }
 .popup img { width: 100%; }
-.popup div { padding: 1.2rem 1.3rem 1.5rem; overflow-wrap: anywhere; }
+.popup .telo { padding: 1.2rem 1.3rem 1.5rem; overflow-wrap: anywhere; }
 .popup h3 { font: 500 1.6rem/1.15 "Cormorant Garamond", Georgia, serif; color: #4d3b41; }
-.popup p { margin-top: .4rem; font-size: .9rem; }
+.popup .freitext { margin-top: .4rem; font-size: .9rem; }
+.popup .freitext h4 { font-size: 1.2rem; }
 .popup b { display: inline-block; margin-top: 1rem; padding: .65rem 1.5rem; font-size: .7rem; font-weight: 400; letter-spacing: .22em; text-transform: uppercase; color: #fff; background: #6e565d; border-radius: 99px; }
+.popup :is([data-hintergrund="mauve"], [data-hintergrund="dunkel"]) h3 { color: inherit; }
+.popup :is([data-hintergrund="mauve"], [data-hintergrund="dunkel"]) b { color: #4d3b41; background: #fff; }
 
 /* Instagram */
 .uvitani { padding: 3rem 1.5rem; text-align: center; }
@@ -429,8 +468,10 @@ dialog .radek { justify-content: flex-end; gap: .6rem; }
   .polozka { grid-template-columns: 1fr 1fr; padding-bottom: .9rem; border-bottom: 1px solid var(--linka); }
   .polozka input:first-child, .polozka .akce { grid-column: 1 / -1; }
   .polozka .akce { justify-content: flex-end; margin: -.2rem -.5rem -.4rem 0; }
-  .aktualita { grid-template-columns: 88px 1fr; gap: 1rem; }
+  .aktualita { grid-template-columns: 88px minmax(0, 1fr); grid-template-rows: none; gap: 1rem; }
   .aktualita .fotka { width: 88px; }
+  .aktualita .foto { grid-row: 1; }
+  .aktualita :is(.textblok, .paticka) { grid-column: 1 / -1; }
   .hlava, .ucet { flex-wrap: wrap; }
   .ucet .akce { width: 100%; }
   .ucet .tl { flex: 1; }

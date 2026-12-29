@@ -20,7 +20,11 @@ Na webu se změna objeví během několika minut. Oranžová tečka v menu zname
 ## Dobré vědět
 
 - **Smazala jsi něco omylem?** Klikni na **Vrátit** v hlášce nahoře.
-- **Aktuality:** nová se přidá nahoru. Pořadí změníš šipkami.
+- **Aktuality:** nová se přidá nahoru. Pořadí změníš šipkami. Datum zveřejnění
+  se doplní samo.
+- **Text a obrázek** u aktualit i oznámení: stačí jedno z toho, nebo dej obojí.
+- **Vzhled textu:** označ slova a klikni na tučné, kurzívu, mezititulek nebo
+  odrážky. Vedle zvolíš zarovnání a barvu pozadí.
 - **Fotky a letáky** nahraj rovnou z mobilu, zmenšovat je nemusíš.
 - **Oznámení** se návštěvníkům ukáže po otevření webu. Až přestane platit,
   vypni ho a ulož.
