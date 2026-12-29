@@ -5,12 +5,12 @@
       "alt": "Behandlungsraum"
     },
     {
-      "bild": "assets/img/web/galerie-massage.jpg",
-      "alt": "Massage"
-    },
-    {
       "bild": "assets/img/web/galerie-studio.jpg",
       "alt": "Studio mit Pilates-Matten"
+    },
+    {
+      "bild": "assets/img/web/galerie-massage.jpg",
+      "alt": "Massage"
     },
     {
       "bild": "assets/img/web/galerie-oele.jpg",
