@@ -17,15 +17,6 @@ Kód platí 10 minut. Když nepřijde, podívej se do spamu.
 Na webu se změna objeví během několika minut. Oranžová tečka v menu znamená,
 že tam máš něco neuloženého.
 
-## Instagram
-
-1. Otevři **Instagram** a klikni na **Připojit Instagram**.
-2. Přihlas se na Instagramu a potvrď přístup. Vrátíš se zpátky.
-3. Zapni **Zobrazit na úvodní stránce**.
-
-Na webu budou 4 poslední příspěvky. Nové se přidají samy do hodiny. Kdyby
-administrace napsala, že přihlášení vypršelo, klikni na **Připojit znovu**.
-
 ## Dobré vědět
 
 - **Smazala jsi něco omylem?** Klikni na **Vrátit** v hlášce nahoře.

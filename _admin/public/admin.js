@@ -250,7 +250,7 @@ const prehled = () => {
       kartaPrehledu("aktuelles", null,
         aktuelles.beitraege.length ? radaObrazku(aktuelles.beitraege) : prazdno("Zatím žádné aktuality"),
         `Na webu: ${aktuelles.beitraege.length}`),
-      kartaPrehledu("instagram", stavInstagramu(),
+      instagram.nastaveno && kartaPrehledu("instagram", stavInstagramu(),
         instagram.beitraege?.length ? radaObrazku(instagram.beitraege) : prazdno("Poslední příspěvky na úvodní stránce"),
         instagram.pripojeno ? `Připojený účet @${instagram.konto}` : "Účet zatím není připojený"),
       kartaPrehledu("popup", stitek(zapnuto ? "Zapnuté" : "Vypnuté", zapnuto ? "ano" : ""),
@@ -384,11 +384,8 @@ const strankaInstagramu = () => {
         znak(),
         el("h2", { textContent: "Ukaž svůj Instagram na webu" }),
         el("p", { textContent: "Na úvodní stránce se zobrazí náhledy 4 posledních příspěvků. Nové se načtou samy, nemusíš na nic myslet." }),
-        instagram.nastaveno
-          ? odkazPripojit("Připojit Instagram")
-          : stitek("Čeká na nastavení od Petra", "pozor"),
-        instagram.nastaveno &&
-          el("p", { className: "maly", textContent: "Otevře se Instagram, tam se přihlásíš a potvrdíš přístup. Web uvidí jen tvoje příspěvky, heslo se nikam neukládá." })),
+        odkazPripojit("Připojit Instagram"),
+        el("p", { className: "maly", textContent: "Otevře se Instagram, tam se přihlásíš a potvrdíš přístup. Web uvidí jen tvoje příspěvky, heslo se nikam neukládá." })),
     ];
   }
 
@@ -531,9 +528,6 @@ addEventListener("beforeunload", (e) => {
   if (Object.keys(koncepty).some(jeZmeneno)) e.preventDefault();
 });
 
-$("menu").append(
-  ...Object.entries(CASTI).map(([klic, c]) => el("a", { href: `#${klic}` }, ikona(klic), c.nazev))
-);
 const odkaz = (text, jmeno, vlastnosti) =>
   el("a", { title: text, ...vlastnosti }, ikona(jmeno), el("span", { className: "slovo", textContent: text }));
 $("odkazy").append(
@@ -543,6 +537,11 @@ $("odkazy").append(
 
 try {
   [obsah, instagram] = await Promise.all([api("obsah"), api("instagram")]);
+  // Dokud není nastavená aplikace u Mety, Instagram se v administraci neukazuje.
+  if (!instagram.nastaveno) delete CASTI.instagram;
+  $("menu").append(
+    ...Object.entries(CASTI).map(([klic, c]) => el("a", { href: `#${klic}` }, ikona(klic), c.nazev))
+  );
   // Výsledek přihlášení předává server v adrese, po zobrazení ho z ní uklidíme.
   const vysledek = new URLSearchParams(location.search).get("instagram");
   if (vysledek) history.replaceState(null, "", "/#instagram");

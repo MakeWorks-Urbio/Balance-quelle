@@ -1,7 +1,7 @@
 # Administrace obsahu (větev `cms`)
 
-Aranka si sama mění **ceník** (Reiki, Massage), **aktuality**, **oznámení
-na úvodní stránce** a zobrazení **Instagramu** na adrese `admin.balance-quelle.com`. Přihlašuje se kódem,
+Aranka si sama mění **ceník** (Reiki, Massage), **aktuality** a **oznámení
+na úvodní stránce** na adrese `admin.balance-quelle.com`. Přihlašuje se kódem,
 který jí přijde na e-mail. GitHub ani heslo nepotřebuje. Návod pro ni je
 v NAVOD-ARANKA.md.
 
@@ -21,7 +21,7 @@ Aranka → Cloudflare Access (kód na e-mail) → Worker (_admin/) → GitHub �
   `TEAM_DOMAIN` a `POLICY_AUD` nepustí nikoho.
 - Klíč ke GitHubu je jen v Cloudflare jako tajná proměnná, nikdy v repu.
 - Složka začíná podtržítkem, aby ji GitHub Pages nepublikovaly.
-- **Instagram:** Aranka se přihlásí tlačítkem v administraci. Worker pak každou
+- **Instagram** (zatím vypnutý, viz krok 6): Aranka se přihlásí tlačítkem v administraci. Worker pak každou
   hodinu zkontroluje 4 poslední příspěvky, náhledy uloží do
   `assets/img/instagram/` a seznam do `content/instagram.json`. Prohlížeč
   návštěvníka se s Instagramem spojí až po kliknutí na příspěvek.
@@ -57,23 +57,17 @@ Testy: `npm test`.
    `npx wrangler secret put GITHUB_TOKEN` (klíč vložit až na výzvu).
 5. **Zkouška:** `GITHUB_BRANCH` je `cms`, změny se tedy na ostrém webu
    neprojeví. Ověř přihlášení, uložení, a že cizí e-mail se dovnitř nedostane.
-6. **Instagram** (nepovinné, jde doplnit kdykoli):
-   - Arančin účet musí být profesní a veřejný (`balance_quelle` je).
-   - Na https://developers.facebook.com/apps vytvoř aplikaci s use case
-     **Manage messaging & content on Instagram** a v něm (*Customize*) otevři
-     **API setup with Instagram login**. Ne „Unified login“, ten administrace
-     nepoužívá. Schválení Metou (App Review) není potřeba, stačí Standard
-     Access, dokud aplikace slouží jen účtu, který je v ní přidaný.
-   - V části *Generate access tokens* → **Add account** přidej účet
-     `balance_quelle`. Pozvánku Aranka přijme na instagram.com: Settings →
-     Website permissions → Apps and websites → Tester invites. Token
-     negeneruj, administrace si ho vyřídí sama. Webhooks přeskoč.
-   - *Set up Instagram business login* → Redirect URL
-     `https://admin.balance-quelle.com/api/instagram/zpet`
-   - **Instagram app ID** (ne „App ID“ z App settings) dej do
-     `INSTAGRAM_APP_ID` ve `wrangler.jsonc`. **Instagram app secret** vlož přes
-     `npx wrangler secret put INSTAGRAM_APP_SECRET`, pak `npm run deploy`.
-     Potom už Aranka klikne na „Připojit Instagram“.
+6. **Instagram** (odložený, 29. 12. 2026): dokud chybí `INSTAGRAM_APP_ID`
+   a `INSTAGRAM_APP_SECRET`, v administraci se neukazuje.
+   - Administrace je napsaná pro „Instagram login“. Ten Meta novým aplikacím
+     nenabízí, jen „Unified login“. `_admin/src/instagram.js` by se tedy musel
+     přepsat.
+   - „Unified login“ vyžaduje i oprávnění ke zprávám (nejde odebrat) a podle
+     dokumentace musí mít Aranka roli v aplikaci a vlastní firemní portfolio.
+   - Aplikace „Balance Quelle Web“ u Mety je založená pod portfoliem
+     „Balance Quelle“, žádný účet k ní připojený není.
+   - Před zapnutím: v `datenschutz.html` vrátit větu o náhledech z Instagramu
+     (commit `2e12532`) a do NAVOD-ARANKA.md doplnit část o Instagramu.
 7. **Ostrý provoz:** sloučit `cms` do `main`, přepnout `GITHUB_BRANCH` na
    `main` a znovu `npm run deploy`.
 
