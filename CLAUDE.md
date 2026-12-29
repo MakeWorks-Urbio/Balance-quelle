@@ -22,7 +22,7 @@ framework, žádný build — co je v repu, to se servíruje.
   i administraci pro Aranku (`_admin/`, popis v ADMIN.md).
 - Administrace na `admin.balance-quelle.com` **zapisuje přímo do `main`**
   (commity „Administrace: …“). Před každou prací proto `git pull`.
-- Ceny Reiki a Massage, aktuality a oznámení (popup) jsou v `content/*.json`
+- Ceny Reiki a Massage, aktuality, galerie a oznámení (popup) jsou v `content/*.json`
   a mění je Aranka v administraci.
 - `cms` je bývalá zkušební větev, už se nepoužívá.
 

@@ -1,0 +1,36 @@
+{
+  "bilder": [
+    {
+      "bild": "assets/img/web/galerie-raum.jpg",
+      "alt": "Behandlungsraum"
+    },
+    {
+      "bild": "assets/img/web/galerie-massage.jpg",
+      "alt": "Massage"
+    },
+    {
+      "bild": "assets/img/web/galerie-studio.jpg",
+      "alt": "Studio mit Pilates-Matten"
+    },
+    {
+      "bild": "assets/img/web/galerie-oele.jpg",
+      "alt": "Ätherische Öle"
+    },
+    {
+      "bild": "assets/img/web/galerie-abend.jpg",
+      "alt": "Behandlungsraum am Abend"
+    },
+    {
+      "bild": "assets/img/web/massage-tisch.jpg",
+      "alt": "Massageliege"
+    },
+    {
+      "bild": "assets/img/web/massage-raum.jpg",
+      "alt": "Massageraum"
+    },
+    {
+      "bild": "assets/img/web/reiki-steine.jpg",
+      "alt": "Chakra-Steine"
+    }
+  ]
+}

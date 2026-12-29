@@ -10,7 +10,8 @@ Kód platí 10 minut. Když nepřijde, podívej se do spamu.
 
 ## Úprava
 
-1. Vyber, co chceš změnit: **Aktuality**, **Oznámení** nebo **Ceník**.
+1. Vyber, co chceš změnit: **Aktuality**, **Galerie**, **Oznámení**
+   nebo **Ceník**.
 2. Přepiš, co potřebuješ. Texty piš německy.
 3. Dole klikni na **Uložit** a počkej na hlášku **Uloženo**.
 
@@ -22,6 +23,8 @@ Na webu se změna objeví během několika minut. Oranžová tečka v menu zname
 - **Smazala jsi něco omylem?** Klikni na **Vrátit** v hlášce nahoře.
 - **Aktuality:** nová se přidá nahoru. Pořadí změníš šipkami. Datum zveřejnění
   se doplní samo.
+- **Galerie:** tlačítkem **Přidat fotky** jich nahraješ i víc najednou, přidají
+  se na začátek. Klepnutím na fotku ji vyměníš, šipkami změníš pořadí.
 - **Text a obrázek** u aktualit i oznámení: stačí jedno z toho, nebo dej obojí.
 - **Vzhled textu:** označ slova a klikni na tučné, kurzívu, mezititulek nebo
   odrážky. Vedle zvolíš zarovnání a barvu pozadí. Duhové kolečko nabídne

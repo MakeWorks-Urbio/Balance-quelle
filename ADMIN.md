@@ -1,7 +1,7 @@
 # Administrace obsahu
 
-Aranka si sama mění **ceník** (Reiki, Massage), **aktuality** a **oznámení
-na úvodní stránce** na adrese `admin.balance-quelle.com`. Přihlašuje se kódem,
+Aranka si sama mění **ceník** (Reiki, Massage), **aktuality**, **fotky
+v galerii** a **oznámení na úvodní stránce** na adrese `admin.balance-quelle.com`. Přihlašuje se kódem,
 který jí přijde na e-mail. GitHub ani heslo nepotřebuje. Návod pro ni je
 v NAVOD-ARANKA.md.
 

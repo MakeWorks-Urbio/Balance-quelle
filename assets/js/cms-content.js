@@ -1,4 +1,4 @@
-// Obsah spravovaný přes administraci (_admin/): ceny, aktuality, Instagram, popup.
+// Obsah spravovaný přes administraci (_admin/): ceny, aktuality, galerie, Instagram, popup.
 // Statický obsah v HTML zůstává jako fallback — přepíše se jen při úspěšném
 // načtení JSON, takže bez content/ souborů web vypadá beze změny.
 
@@ -75,6 +75,20 @@ if (postsWrap) {
       )
       .join("");
     postsWrap.querySelectorAll(".post-body").forEach((b, i) => obarvi(b, posts[i].hintergrund ?? ""));
+  });
+}
+
+// --- Galerie (galerie.html) ---
+const galerie = document.querySelector("[data-galerie]");
+if (galerie) {
+  loadJSON("content/galerie.json").then((data) => {
+    const bilder = data?.bilder;
+    if (!Array.isArray(bilder) || !bilder.length) return;
+    galerie.innerHTML = bilder
+      .map((b) => `<figure class="reveal"><img src="${escapeHtml(b.bild)}" alt="${escapeHtml(b.alt)}" loading="lazy"></figure>`)
+      .join("");
+    // observer je v main.js, postupně odkrývá prvky při scrollu
+    galerie.querySelectorAll(".reveal").forEach((f) => observer.observe(f));
   });
 }
 

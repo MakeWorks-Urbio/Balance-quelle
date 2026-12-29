@@ -95,6 +95,19 @@ export const CASTI = {
     popis: "aktuality",
     over: (d) => ({ beitraege: seznam(d?.beitraege, "Aktuality", 50).map(aktualita) }),
   },
+  galerie: {
+    soubor: "content/galerie.json",
+    popis: "galerie",
+    over: (d) => {
+      const bilder = seznam(d?.bilder, "Galerie", 100).map((b) => ({
+        bild: obrazek(b?.bild),
+        alt: text(b?.alt ?? "", "Popis fotky", { povinne: false }),
+      }));
+      if (!bilder.length) throw new ChybaDat("Galerie: musí zůstat aspoň jedna fotka.");
+      if (bilder.some((b) => !b.bild)) throw new ChybaDat("Galerie: chybí fotka.");
+      return { bilder };
+    },
+  },
   popup: {
     soubor: "content/popup.json",
     popis: "oznámení",

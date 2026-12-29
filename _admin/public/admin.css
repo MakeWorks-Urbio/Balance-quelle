@@ -321,6 +321,14 @@ select {
 .paticka { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .paticka .akce { margin: -.25rem -.5rem -.5rem 0; }
 
+/* Galerie */
+.galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+.galerie .karta { display: grid; gap: .6rem; margin: 0; padding: .75rem; }
+.galerie .fotka { width: 100%; aspect-ratio: 1; }
+.galerie .akce { justify-content: space-between; }
+/* Fotky jsou vedle sebe, šipky proto míří doleva a doprava. */
+.galerie .akce > :not(.smazat) .ikona { transform: rotate(-90deg); }
+
 /* Výběr obrázku */
 .fotka {
   position: relative;
@@ -483,6 +491,7 @@ dialog .radek { justify-content: flex-end; gap: .6rem; }
   .aktualita .fotka { width: 88px; }
   .aktualita .foto { grid-row: 1; }
   .aktualita :is(.textblok, .paticka) { grid-column: 1 / -1; }
+  .galerie { grid-template-columns: 1fr 1fr; gap: .75rem; }
   .hlava, .ucet { flex-wrap: wrap; }
   .ucet .akce { width: 100%; }
   .ucet .tl { flex: 1; }

@@ -22,6 +22,7 @@ const IKONY = {
   prehled: '<rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/>',
   preise: '<path d="M12.6 3H5a2 2 0 0 0-2 2v7.6a2 2 0 0 0 .6 1.4l6.9 6.9a2 2 0 0 0 2.8 0l7.6-7.6a2 2 0 0 0 0-2.8L14 3.6A2 2 0 0 0 12.6 3z"/><circle cx="8" cy="8" r="1.2"/>',
   aktuelles: '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 10h18M8 2.500v4M16 2.500v4"/>',
+  galerie: '<rect x="3" y="7" width="14" height="14" rx="2.5"/><path d="M7 3h11a3 3 0 0 1 3 3v11M3.500 18.500l4-4 6 6"/>',
   popup: '<path d="M6 8.5a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 14.5 6 8.5M10 20a2.3 2.3 0 0 0 4 0"/>',
   instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.800h.01"/>',
   web: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
@@ -64,7 +65,7 @@ const hlava = (nadpis, popis) =>
   el("div", { className: "hlava" }, el("div", {}, el("h1", { textContent: nadpis }), el("p", { textContent: popis })));
 
 const obrazek = (bild, alt = "") =>
-  el("img", { src: bild.startsWith("blob:") ? bild : `/api/obrazek/${bild}`, alt });
+  el("img", { loading: "lazy", src: bild.startsWith("blob:") ? bild : `/api/obrazek/${bild}`, alt });
 
 // --- Hlášky a potvrzení ---
 
@@ -171,7 +172,9 @@ const pripravFotku = async (soubor) => {
   }
 };
 
-const foto = (objekt) => {
+const NEJDE_OTEVRIT = "Tenhle obrázek nejde otevřít. Zkus prosím jiný (JPG nebo PNG).";
+
+const foto = (objekt, { povinna = false } = {}) => {
   const obal = el("div", { className: "foto" });
   const vykresliFoto = () => {
     const vyber = el("input", { type: "file", accept: "image/*", hidden: true });
@@ -182,7 +185,7 @@ const foto = (objekt) => {
         zmena();
         vykresliFoto();
       } catch {
-        hlaska("Tenhle obrázek nejde otevřít. Zkus prosím jiný (JPG nebo PNG).", { druh: "chyba" });
+        hlaska(NEJDE_OTEVRIT, { druh: "chyba" });
       }
     };
     const { bild } = objekt;
@@ -191,7 +194,7 @@ const foto = (objekt) => {
         bild ? obrazek(bild) : ikona("obrazek"),
         el("span", { className: "popis", textContent: bild ? "Vyměnit" : "Přidat obrázek" })),
       vyber,
-      ...(bild
+      ...(bild && !povinna
         ? [tlacitko("Odebrat", () => { objekt.bild = ""; zmena(); vykresliFoto(); }, { trida: "tiche", obrazek: "smazat" })]
         : [])
     );
@@ -352,7 +355,7 @@ const textovyBlok = (objekt) => {
 };
 
 // Seznam položek: přidání, mazání (s možností vrátit) a pořadí.
-const seznam = (polozky, { nova, nahoru, textPridat, polozka }) => {
+const seznam = (polozky, { nova, nahoru, textPridat, polozka, posuny = ["Posunout výš", "Posunout níž"] }) => {
   const obal = el("div", { className: "vnitrek" });
   const vykresliSeznam = (zaostrit) => {
     const prekresli = () => { zmena(); vykresliSeznam(); };
@@ -361,9 +364,9 @@ const seznam = (polozky, { nova, nahoru, textPridat, polozka }) => {
         polozky.splice(i + o, 0, ...polozky.splice(i, 1));
         prekresli();
       };
-      const vys = ikonove("Posunout výš", "nahoru", posun(-1));
+      const vys = ikonove(posuny[0], "nahoru", posun(-1));
       vys.disabled = i === 0;
-      const niz = ikonove("Posunout níž", "dolu", posun(1));
+      const niz = ikonove(posuny[1], "dolu", posun(1));
       niz.disabled = i === polozky.length - 1;
       const smazat = ikonove("Smazat", "smazat", () => {
         polozky.splice(i, 1);
@@ -374,12 +377,12 @@ const seznam = (polozky, { nova, nahoru, textPridat, polozka }) => {
       }, "smazat");
       return polozka(p, el("div", { className: "akce" }, vys, niz, smazat));
     });
-    const pridat = tlacitko(textPridat, () => {
+    const pridat = nova && tlacitko(textPridat, () => {
       polozky[nahoru ? "unshift" : "push"](nova());
       zmena();
       vykresliSeznam(nahoru ? 0 : polozky.length - 1);
     }, { trida: "pridat", obrazek: "pridat" });
-    obal.replaceChildren(...(nahoru ? [pridat, ...prvky] : [...prvky, pridat]));
+    obal.replaceChildren(...(nahoru ? [pridat, ...prvky] : [...prvky, pridat]).filter(Boolean));
     if (zaostrit !== undefined) prvky[zaostrit].querySelector("input:not([type=file])").focus();
   };
   vykresliSeznam();
@@ -399,7 +402,7 @@ const radaObrazku = (polozky) =>
     p.bild ? obrazek(p.bild) : el("span", { textContent: p.titel })));
 
 const prehled = () => {
-  const { preise, aktuelles, popup } = Object.fromEntries(Object.entries(obsah).map(([k, v]) => [k, v.data]));
+  const { preise, aktuelles, galerie, popup } = Object.fromEntries(Object.entries(obsah).map(([k, v]) => [k, v.data]));
   const zapnuto = popup.aktiv === "ano";
   const ceny = [...preise.reiki, ...preise.massage];
   return [
@@ -408,6 +411,7 @@ const prehled = () => {
       kartaPrehledu("aktuelles", null,
         aktuelles.beitraege.length ? radaObrazku(aktuelles.beitraege) : prazdno("Zatím žádné aktuality"),
         `Na webu: ${aktuelles.beitraege.length}`),
+      kartaPrehledu("galerie", null, radaObrazku(galerie.bilder), `Fotek na webu: ${galerie.bilder.length}`),
       instagram.nastaveno && kartaPrehledu("instagram", stavInstagramu(),
         instagram.beitraege?.length ? radaObrazku(instagram.beitraege) : prazdno("Poslední příspěvky na úvodní stránce"),
         instagram.pripojeno ? `Připojený účet @${instagram.konto}` : "Účet zatím není připojený"),
@@ -441,6 +445,39 @@ const cenik = (nadpis, polozky) =>
           vstup(p, "preis", { ariaLabel: "Cena", placeholder: "Cena", maxLength: 40 }),
           akce),
     }));
+
+// --- Galerie ---
+
+const fotkyGalerie = (bilder) => {
+  const vyber = el("input", { type: "file", accept: "image/*", multiple: true, hidden: true });
+  const pridat = tlacitko("Přidat fotky", () => vyber.click(), { trida: "pridat", obrazek: "pridat" });
+  vyber.onchange = async () => {
+    pridat.disabled = true;
+    const nove = [];
+    let chyb = 0;
+    for (const soubor of vyber.files) {
+      try {
+        nove.push({ bild: await pripravFotku(soubor), alt: "" });
+      } catch {
+        chyb++;
+      }
+    }
+    bilder.unshift(...nove);
+    if (otevreno === "galerie") vykresli();
+    else obnovStav();
+    if (chyb) hlaska(chyb === 1 ? NEJDE_OTEVRIT : `Obrázky, které nejdou otevřít: ${chyb}. Zkus prosím jiné (JPG nebo PNG).`, { druh: "chyba" });
+  };
+  const fotky = seznam(bilder, {
+    posuny: ["Posunout dopředu", "Posunout dozadu"],
+    polozka: (b, akce) =>
+      el("section", { className: "karta" },
+        foto(b, { povinna: true }),
+        vstup(b, "alt", { ariaLabel: "Popis fotky", placeholder: "Popis (nepovinný)" }),
+        akce),
+  });
+  fotky.className = "galerie";
+  return [vyber, pridat, fotky];
+};
 
 // --- Oznámení ---
 
@@ -610,6 +647,13 @@ const CASTI = {
       return [hlava("Aktuality", `Kurzy a novinky na stránce Aktuelles. ${TEXTY}`), s];
     },
   },
+  galerie: {
+    nazev: "Galerie",
+    stranka: () => [
+      hlava("Galerie", "Fotky na stránce Gallery. Popis na webu vidět není, čtou ho nevidomým čtečky a vyhledávače. Piš ho německy."),
+      ...fotkyGalerie(koncept("galerie").bilder),
+    ],
+  },
   popup: {
     nazev: "Oznámení",
     siroka: true,
@@ -663,7 +707,7 @@ ulozitBtn.onclick = async () => {
   lista.inert = obsahEl.inert = $("menu").inert = true;
   ulozitBtn.textContent = "Ukládám…";
   try {
-    for (const p of klic === "aktuelles" ? data.beitraege : [data]) {
+    for (const p of data.beitraege ?? data.bilder ?? [data]) {
       if (!noveFotky.has(p.bild)) continue;
       const adresa = p.bild;
       p.bild = (await api("obrazek", "POST", { obsah: noveFotky.get(adresa) })).cesta;

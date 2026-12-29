@@ -172,6 +172,21 @@ test("smazání všech aktualit je povolené", async () => {
   assert.equal(r.status, 200);
 });
 
+test("galerie: přidání, pořadí a popis se uloží, prázdná nebo cizí fotka ne", async () => {
+  const { galerie } = await obsah();
+  const uloz = (bilder) =>
+    volej("/api/galerie", { method: "PUT", telo: { data: { bilder }, sha: galerie.sha } });
+  const cizi = { bild: "https://cizi.test/a.jpg", alt: "" };
+  for (const spatne of [[], undefined, [{ bild: "", alt: "A" }], [cizi], Array(101).fill(galerie.data.bilder[0])]) {
+    assert.equal((await uloz(spatne)).status, 400);
+  }
+  assert.equal(gh.zapsane.size, 0);
+  const nove = [{ bild: "assets/img/uploads/nova.jpg", alt: "" }, ...galerie.data.bilder.toReversed()];
+  const r = await uloz(nove);
+  assert.equal(r.status, 200);
+  assert.deepEqual((await r.json()).data.bilder, nove);
+});
+
 test("obrázek: JPEG se nahraje a jde zobrazit, jiný soubor ne", async () => {
   const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString("base64");
   const r = await volej("/api/obrazek", { method: "POST", telo: { obsah: jpeg } });
