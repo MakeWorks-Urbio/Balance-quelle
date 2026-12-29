@@ -1,4 +1,4 @@
-# Administrace obsahu (větev `cms`)
+# Administrace obsahu
 
 Aranka si sama mění **ceník** (Reiki, Massage), **aktuality** a **oznámení
 na úvodní stránce** na adrese `admin.balance-quelle.com`. Přihlašuje se kódem,
@@ -55,8 +55,9 @@ Testy: `npm test`.
    Nejsou tajné.
 4. V `_admin/`: `npx wrangler login`, `npm run deploy` a pak
    `npx wrangler secret put GITHUB_TOKEN` (klíč vložit až na výzvu).
-5. **Zkouška:** `GITHUB_BRANCH` je `cms`, změny se tedy na ostrém webu
-   neprojeví. Ověř přihlášení, uložení, a že cizí e-mail se dovnitř nedostane.
+5. **Zkouška:** `GITHUB_BRANCH` ve `wrangler.jsonc` přepni na `cms` a znovu
+   `npm run deploy`, změny se pak na ostrém webu neprojeví. Ověř přihlášení,
+   uložení, a že cizí e-mail se dovnitř nedostane.
 6. **Instagram** (odložený, 29. 12. 2026): dokud chybí `INSTAGRAM_APP_ID`
    a `INSTAGRAM_APP_SECRET`, v administraci se neukazuje.
    - Administrace je napsaná pro „Instagram login“. Ten Meta novým aplikacím
@@ -68,8 +69,7 @@ Testy: `npm test`.
      „Balance Quelle“, žádný účet k ní připojený není.
    - Před zapnutím: v `datenschutz.html` vrátit větu o náhledech z Instagramu
      (commit `2e12532`) a do NAVOD-ARANKA.md doplnit část o Instagramu.
-7. **Ostrý provoz:** sloučit `cms` do `main`, přepnout `GITHUB_BRANCH` na
-   `main` a znovu `npm run deploy`.
+7. **Ostrý provoz:** `GITHUB_BRANCH` je `main` (spuštěno 29. 12. 2026).
 
 Po spuštění platí `git pull` před každou prací dvojnásob: Aranka zapisuje do
 stejného repa.
