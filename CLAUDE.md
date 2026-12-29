@@ -21,11 +21,11 @@ framework, žádný build — co je v repu, to se servíruje.
 | větev | co to je | kdy do ní sahat |
 |-------|----------|-----------------|
 | `main` | **ostrá verze**, běží na GitHub Pages | běžné úpravy webu |
-| `cms`  | **verze 2 s administrací** pro Aranku (Decap CMS, popup, ceny/aktuality z JSON) | jen když uživatel mluví o administraci/CMS |
+| `cms`  | **verze 2 s administrací** pro Aranku (vlastní administrace v `_admin/`, popup, ceny/aktuality z JSON) | jen když uživatel mluví o administraci/CMS |
 
 - `cms` vychází z `main` a je o commity navíc — viz ADMIN.md (jen na větvi `cms`).
 - **Nikdy nemerguj `cms` do `main` bez výslovného pokynu uživatele.** Zprovoznění
-  vyžaduje OAuth (jeho účty), do té doby zůstává `cms` stranou.
+  vyžaduje jeho účty (Cloudflare Access, klíč ke GitHubu), do té doby zůstává `cms` stranou.
 - Změnu, která patří oběma (oprava webu), udělej na `main` a pak
   `git switch cms && git merge main`.
 - Cache-buster (viz pravidlo 2) má na každé větvi jinou hodnotu — vždy zvyšuj
@@ -93,6 +93,6 @@ Když `git push` selže na autentizaci, proveď uživatele přes `gh auth login`
   pokyn uživatele přepsal (GitHub Pages, Cloudflare, lokální písma, Google Maps
   za klikem, aktuální práva a právní základy). Při každé nové externí službě
   (embed, analytika, písma z CDN…) je nutné Datenschutz doplnit.
-- Zprovoznění administrace na větvi `cms`: OAuth proxy (Cloudflare Worker),
-  GitHub OAuth App, účet pro Aranku, merge do main. Postup v ADMIN.md
+- Zprovoznění administrace na větvi `cms`: Cloudflare Access,
+  klíč ke GitHubu, nasazení Workeru z `_admin/`, merge do main. Postup v ADMIN.md
   (na větvi `cms`). Vyžaduje uživatelovy účty — sám to nedokončíš.

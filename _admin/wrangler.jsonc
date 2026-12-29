@@ -1,0 +1,26 @@
+{
+  "name": "balance-quelle-admin",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // Jen vlastní doména chráněná přes Cloudflare Access, žádná veřejná workers.dev adresa.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "admin.balance-quelle.com", "custom_domain": true }],
+  // Worker běží i před statickými soubory, aby přihlášení ověřil vždy.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "vars": {
+    "GITHUB_REPO": "MakeWorks-Urbio/Balance-quelle",
+    // Zkušební provoz: "cms". Po sloučení do main přepnout na "main".
+    "GITHUB_BRANCH": "cms",
+    // Doplnit podle ADMIN.md. Dokud jsou prázdné, Worker nikoho nepustí.
+    "TEAM_DOMAIN": "https://gentle-snowflake-5dac.cloudflareaccess.com",
+    "POLICY_AUD": "ab35436ddc765b8b02b8d2c22a66babf565c73df1861f7989e7346ac48cea6a8",
+    // Aplikace u Mety pro Instagram. Dokud je prázdné, připojení Instagramu se nenabízí.
+    "INSTAGRAM_APP_ID": ""
+  },
+  // Přihlášení k Instagramu. Úložiště založí wrangler sám při prvním nasazení.
+  "kv_namespaces": [{ "binding": "ULOZISTE" }],
+  // Každou hodinu zkontroluje nové příspěvky na Instagramu.
+  "triggers": { "crons": ["17 * * * *"] }
+  // Tajné hodnoty: npx wrangler secret put GITHUB_TOKEN (a INSTAGRAM_APP_SECRET)
+}
