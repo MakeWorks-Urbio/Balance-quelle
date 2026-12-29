@@ -24,7 +24,8 @@ Na webu se změna objeví během několika minut. Oranžová tečka v menu zname
   se doplní samo.
 - **Text a obrázek** u aktualit i oznámení: stačí jedno z toho, nebo dej obojí.
 - **Vzhled textu:** označ slova a klikni na tučné, kurzívu, mezititulek nebo
-  odrážky. Vedle zvolíš zarovnání a barvu pozadí.
+  odrážky. Vedle zvolíš zarovnání a barvu pozadí. Duhové kolečko nabídne
+  jakoukoli jinou barvu, písmo se jí přizpůsobí samo.
 - **Fotky a letáky** nahraj rovnou z mobilu, zmenšovat je nemusíš.
 - **Oznámení** se návštěvníkům ukáže po otevření webu. Až přestane platit,
   vypni ho a ulož.

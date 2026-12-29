@@ -107,6 +107,9 @@ test("neplatná data se nezapíšou", async () => {
     ["aktuelles", { beitraege: [{ titel: "A", datum: "B", bild: "", text: "" }] }],
     ["aktuelles", { beitraege: [{ titel: "A", datum: "B", bild: "", text: "<p><br></p>" }] }],
     ["aktuelles", { beitraege: [{ titel: "A", text: "<p>A</p>", hintergrund: "url(x)" }] }],
+    ["popup", { ...popup.data, hintergrund: "#fff" }],
+    ["popup", { ...popup.data, hintergrund: "#ffffff;color:red" }],
+    ["popup", { ...popup.data, hintergrund: ["#ffffff"] }],
     ["popup", { ...popup.data, ausrichtung: "rechts" }],
     ["popup", { ...popup.data, text: `<p>${"x".repeat(3001)}</p>` }],
     ["aktuelles", { beitraege: [{ titel: "A", datum: "B", bild: "https://cizi.test/a.jpg" }] }],
@@ -137,6 +140,16 @@ test("formátovaný text: povolené značky projdou, cokoli jiného ne", async (
   const r = await uloz(dobry);
   assert.equal(r.status, 200);
   assert.equal((await r.json()).data.text, dobry);
+});
+
+test("pozadí: projde webová i vlastní barva", async () => {
+  let { data, sha } = (await obsah()).popup;
+  for (const hintergrund of ["mauve", "#3a7f5c"]) {
+    const r = await volej("/api/popup", { method: "PUT", telo: { data: { ...data, hintergrund }, sha } });
+    assert.equal(r.status, 200);
+    ({ data, sha } = await r.json());
+    assert.equal(data.hintergrund, hintergrund);
+  }
 });
 
 test("aktualita: datum zveřejnění doplní server jen nové, obrázek není povinný", async () => {

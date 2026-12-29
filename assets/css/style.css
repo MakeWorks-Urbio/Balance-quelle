@@ -849,8 +849,9 @@ h3 { font-size: clamp(1.6rem, 2.7vw, 2.1rem); }
 [data-hintergrund="mauve"] { background: var(--mauve-dark); }
 [data-hintergrund="dunkel"] { background: var(--mauve-deep); }
 :is([data-hintergrund="mauve"], [data-hintergrund="dunkel"]) { color: #fff; }
-:is([data-hintergrund="mauve"], [data-hintergrund="dunkel"]) :is(h3, .post-date) { color: inherit; }
+:is([data-hintergrund="mauve"], [data-hintergrund="dunkel"], [data-hintergrund="eigen"]) :is(h3, .post-date) { color: inherit; }
 :is([data-hintergrund="mauve"], [data-hintergrund="dunkel"]) .btn.solid { color: var(--mauve-deep); background: #fff; border-color: #fff; }
+[data-hintergrund="eigen"] .btn.solid { background: var(--mauve-deep); border-color: var(--mauve-deep); }
 
 /* ---------- Parallaxové pásy (pevné pozadí) ---------- */
 

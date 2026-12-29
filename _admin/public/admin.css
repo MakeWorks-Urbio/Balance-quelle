@@ -272,6 +272,15 @@ select {
 .barva { width: 36px; height: 40px; padding: 0; background: none !important; border: 0; cursor: pointer; }
 .barva::before { content: ""; display: block; width: 24px; height: 24px; margin: auto; border: 1px solid rgba(20, 23, 31, .18); border-radius: 50%; background: var(--barva, #fff); }
 .barva[aria-pressed="true"]::before { outline: 2px solid var(--modra); outline-offset: 2px; }
+.vlastni { display: flex; align-items: center; margin-left: .35rem; padding-left: .35rem; border-left: 1px solid var(--linka); cursor: pointer; }
+.vlastni input { appearance: none; width: 24px; height: 24px; min-height: 0; margin: 8px 6px; padding: 0; overflow: hidden; background: conic-gradient(#e5484d, #f5a623, #f4e04d, #46a758, #3e9bdc, #8e4ec6, #e5484d); border: 1px solid rgba(20, 23, 31, .18); border-radius: 50%; cursor: pointer; }
+.vlastni input::-webkit-color-swatch-wrapper { padding: 0; }
+.vlastni input::-webkit-color-swatch { border: 0; }
+.vlastni:not(.vybrana) input::-webkit-color-swatch { opacity: 0; }
+.vlastni input::-moz-color-swatch { border: 0; }
+.vlastni:not(.vybrana) input::-moz-color-swatch { opacity: 0; }
+.vlastni.vybrana input, .vlastni input:focus-visible { outline: 2px solid var(--modra); outline-offset: 2px; }
+.vlastni span { margin: 0 .35rem 0 0; }
 .editor { min-height: 7.5rem; max-height: 60vh; padding: .9rem 1rem; overflow-y: auto; font: 300 1.0625rem/1.65 "Jost", sans-serif; color: #372e32; outline: none; }
 .editor.prazdny::before { content: "Sem napiš text…"; float: left; height: 0; color: #8b92a0; pointer-events: none; }
 .editor.prazdny[data-ausrichtung="mitte"]::before { float: none; display: block; }
@@ -359,8 +368,9 @@ select {
 .popup .freitext { margin-top: .4rem; font-size: .9rem; }
 .popup .freitext h4 { font-size: 1.2rem; }
 .popup b { display: inline-block; margin-top: 1rem; padding: .65rem 1.5rem; font-size: .7rem; font-weight: 400; letter-spacing: .22em; text-transform: uppercase; color: #fff; background: #6e565d; border-radius: 99px; }
-.popup :is([data-hintergrund="mauve"], [data-hintergrund="dunkel"]) h3 { color: inherit; }
+.popup :is([data-hintergrund="mauve"], [data-hintergrund="dunkel"], [data-hintergrund="eigen"]) h3 { color: inherit; }
 .popup :is([data-hintergrund="mauve"], [data-hintergrund="dunkel"]) b { color: #4d3b41; background: #fff; }
+.popup [data-hintergrund="eigen"] b { background: #4d3b41; }
 
 /* Instagram */
 .uvitani { padding: 3rem 1.5rem; text-align: center; }
@@ -463,6 +473,7 @@ dialog .radek { justify-content: flex-end; gap: .6rem; }
 }
 
 @media (max-width: 640px) {
+  .vlastni span { display: none; }
   .prehled { grid-template-columns: 1fr; }
   .popisky { display: none; }
   .polozka { grid-template-columns: 1fr 1fr; padding-bottom: .9rem; border-bottom: 1px solid var(--linka); }

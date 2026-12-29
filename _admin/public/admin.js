@@ -247,6 +247,24 @@ const jenText = (html) =>
   new DOMParser().parseFromString(html.replace(/<\/(p|h4|li)>|<br>/g, " "), "text/html").body.textContent;
 
 const POZADI = [["", "Bez pozadí"], ["creme", "Krémové"], ["sand", "Pískové"], ["mauve", "Fialové"], ["dunkel", "Tmavé"]];
+// Barva písma, která je na vlastním pozadí čitelná (podle svítivosti, WCAG).
+// Stejná funkce je v assets/js/cms-content.js.
+const citelnaBarva = (pozadi) => {
+  const [r, g, b] = pozadi.match(/\w\w/g).map((h) => {
+    const c = parseInt(h, 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const svitivost = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return svitivost > 0.31 ? "#372e32" : svitivost > 0.18 ? "#000" : "#fff";
+};
+// Pozadí je buď název webové barvy, nebo vlastní barva ve tvaru #rrggbb.
+const obarvi = (prvek, barva) => {
+  const vlastni = /^#[0-9a-f]{6}$/.test(barva);
+  const pismo = vlastni ? citelnaBarva(barva) : "";
+  prvek.dataset.hintergrund = !vlastni ? barva : pismo === "#fff" ? "dunkel" : "eigen";
+  prvek.style.background = vlastni ? barva : "";
+  prvek.style.color = pismo;
+};
 const ZAROVNANI = [["links", "Zarovnat vlevo", "vlevo"], ["mitte", "Zarovnat na střed", "naStred"]];
 
 const textovyBlok = (objekt) => {
@@ -292,35 +310,44 @@ const textovyBlok = (objekt) => {
   editor.classList.toggle("prazdny", !objekt.text);
 
   // Volba jedné možnosti ze skupiny (zarovnání, pozadí).
-  const volba = (klic, tlacitka) => {
+  const volba = (klic, tlacitka, ukaz) => {
     const oznac = () => {
-      editor.dataset[klic] = objekt[klic];
+      ukaz(objekt[klic]);
       for (const [hodnota, b] of tlacitka) b.ariaPressed = String(hodnota === objekt[klic]);
     };
-    for (const [hodnota, b] of tlacitka) {
-      b.onclick = () => {
-        objekt[klic] = hodnota;
-        oznac();
-        zmena();
-      };
-    }
+    const zvol = (hodnota) => {
+      objekt[klic] = hodnota;
+      oznac();
+      zmena();
+    };
+    for (const [hodnota, b] of tlacitka) b.onclick = () => zvol(hodnota);
     oznac();
-    return tlacitka.map(([, b]) => b);
+    return zvol;
   };
-  const zarovnani = volba("ausrichtung", ZAROVNANI.map(([h, popis, jmeno]) => [h, nastroj(popis, jmeno)]));
-  const pozadi = volba("hintergrund", POZADI.map(([h, popis]) => {
+  const zarovnani = ZAROVNANI.map(([h, popis, jmeno]) => [h, nastroj(popis, jmeno)]);
+  volba("ausrichtung", zarovnani, (h) => { editor.dataset.ausrichtung = h; });
+  const pozadi = POZADI.map(([h, popis]) => {
     const b = el("button", { type: "button", className: "barva", title: popis, ariaLabel: `Pozadí: ${popis}` });
     b.dataset.hintergrund = h;
     return [h, b];
-  }));
+  });
+  const paleta = el("input", { type: "color", value: "#b99a6b", ariaLabel: "Pozadí: vlastní barva" });
+  const vlastni = el("label", { className: "vlastni", title: "Vlastní barva" }, paleta, el("span", { textContent: "Vlastní" }));
+  const zvolPozadi = volba("hintergrund", pozadi, (h) => {
+    obarvi(editor, h);
+    const jeVlastni = h.startsWith("#");
+    if (jeVlastni) paleta.value = h;
+    vlastni.classList.toggle("vybrana", jeVlastni);
+  });
+  paleta.onclick = paleta.oninput = () => zvolPozadi(paleta.value);
 
   return el("div", { className: "textblok" },
     el("p", { className: "popisek" }, "Text ", el("small", { textContent: "nepovinný" })),
     el("div", { className: "ramecek" },
       el("div", { className: "nastroje", role: "toolbar", ariaLabel: "Vzhled textu" },
         el("div", {}, formaty.map(([b]) => b)),
-        el("div", {}, zarovnani),
-        el("div", { className: "barvy" }, el("span", { textContent: "Pozadí" }), pozadi)),
+        el("div", {}, zarovnani.map(([, b]) => b)),
+        el("div", { className: "barvy" }, el("span", { textContent: "Pozadí" }), pozadi.map(([, b]) => b), vlastni)),
       editor));
 };
 
@@ -446,7 +473,8 @@ const oznameni = (d) => {
       el("h3", { textContent: d.titel }),
       d.text && text,
       d.button_link && d.button_text && el("b", { textContent: d.button_text }));
-    Object.assign(telo.dataset, { hintergrund: d.hintergrund, ausrichtung: d.ausrichtung });
+    telo.dataset.ausrichtung = d.ausrichtung;
+    obarvi(telo, d.hintergrund);
     okno.classList.toggle("vypnuto", d.aktiv !== "ano");
     okno.replaceChildren(
       el("div", { className: "platno" },

@@ -37,6 +37,7 @@ const formatovany = (hodnota) => {
 };
 
 const HINTERGRUND = ["", "creme", "sand", "mauve", "dunkel"];
+const VLASTNI_BARVA = /^#[0-9a-f]{6}$/;
 const AUSRICHTUNG = ["links", "mitte"];
 
 const vyber = (hodnota, moznosti, popis) => {
@@ -46,7 +47,9 @@ const vyber = (hodnota, moznosti, popis) => {
 
 const textovyBlok = (d, ausrichtung) => ({
   text: formatovany(d?.text),
-  hintergrund: vyber(d?.hintergrund ?? "", HINTERGRUND, "Pozadí"),
+  hintergrund: typeof d?.hintergrund === "string" && VLASTNI_BARVA.test(d.hintergrund)
+    ? d.hintergrund
+    : vyber(d?.hintergrund ?? "", HINTERGRUND, "Pozadí"),
   ausrichtung: vyber(d?.ausrichtung ?? ausrichtung, AUSRICHTUNG, "Zarovnání"),
 });
 

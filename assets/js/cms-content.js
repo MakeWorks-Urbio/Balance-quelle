@@ -19,6 +19,26 @@ const loadJSON = async (path) => {
 // Formátovaný text (pole text) je HTML, které před uložením kontroluje
 // _admin/src/validace.js: jen odstavce, nadpisy, seznamy, tučné a kurzíva.
 
+// Barva písma, která je na vlastním pozadí čitelná (podle svítivosti, WCAG).
+// Stejná funkce je v _admin/public/admin.js.
+const citelnaBarva = (pozadi) => {
+  const [r, g, b] = pozadi.match(/\w\w/g).map((h) => {
+    const c = parseInt(h, 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const svitivost = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return svitivost > 0.31 ? "#372e32" : svitivost > 0.18 ? "#000" : "#fff";
+};
+
+// Pozadí je buď název webové barvy, nebo vlastní barva ve tvaru #rrggbb.
+const obarvi = (prvek, barva) => {
+  const vlastni = /^#[0-9a-f]{6}$/.test(barva);
+  const pismo = vlastni ? citelnaBarva(barva) : "";
+  prvek.dataset.hintergrund = !vlastni ? barva : pismo === "#fff" ? "dunkel" : "eigen";
+  prvek.style.background = vlastni ? barva : "";
+  prvek.style.color = pismo;
+};
+
 // --- Ceník (reiki.html / massage.html) ---
 const priceList = document.querySelector("[data-preise]");
 if (priceList) {
@@ -46,7 +66,7 @@ if (postsWrap) {
       .map(
         (p) => `<article class="post-card">
           ${p.bild ? `<img src="${escapeHtml(p.bild)}" alt="${escapeHtml(p.titel)}" loading="lazy">` : ""}
-          <div class="post-body" data-hintergrund="${escapeHtml(p.hintergrund)}" data-ausrichtung="${escapeHtml(p.ausrichtung)}">
+          <div class="post-body" data-ausrichtung="${escapeHtml(p.ausrichtung)}">
             <h3>${escapeHtml(p.titel)}</h3>
             ${p.text ? `<div class="freitext">${p.text}</div>` : ""}
             <p class="post-date">${escapeHtml(p.datum)}</p>
@@ -54,6 +74,7 @@ if (postsWrap) {
         </article>`
       )
       .join("");
+    postsWrap.querySelectorAll(".post-body").forEach((b, i) => obarvi(b, posts[i].hintergrund ?? ""));
   });
 }
 
@@ -91,7 +112,7 @@ if (popup) {
     textEl.innerHTML = data.text ?? "";
     textEl.hidden = !data.text;
     const telo = popup.querySelector(".popup-body");
-    telo.dataset.hintergrund = data.hintergrund ?? "";
+    obarvi(telo, data.hintergrund ?? "");
     telo.dataset.ausrichtung = data.ausrichtung ?? "mitte";
 
     const img = popup.querySelector(".popup-bild");
