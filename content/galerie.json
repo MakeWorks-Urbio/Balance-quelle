@@ -5,6 +5,10 @@
       "alt": "Behandlungsraum"
     },
     {
+      "bild": "assets/img/web/massage-tisch.jpg",
+      "alt": "Massageliege"
+    },
+    {
       "bild": "assets/img/web/galerie-massage.jpg",
       "alt": "Massage"
     },
@@ -19,10 +23,6 @@
     {
       "bild": "assets/img/web/galerie-abend.jpg",
       "alt": "Behandlungsraum am Abend"
-    },
-    {
-      "bild": "assets/img/web/massage-tisch.jpg",
-      "alt": "Massageliege"
     },
     {
       "bild": "assets/img/web/massage-raum.jpg",
